@@ -5,7 +5,17 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import '../public/nostr.js';
 const N = globalThis.TronulNostr;
-export const MIN_CONFIRM = 2;            // o toaletă nouă apare public după 2 rapoarte (new + confirm) din zile/ore diferite
+export const MIN_CONFIRM = 3;            // o toaletă nouă apare public după 3 rapoarte (new + confirm) ...
+export const MIN_DAYS = 2;               // ... din cel puțin 2 zile diferite. Cheile Nostr sunt de unică folosință: pragul scumpește abuzul, nu îl exclude.
+export const GONE_MIN = 5, GONE_DAYS = 3, GONE_WINDOW = 30 * 86400_000;
+
+/* „nu mai există” doar semnalează; ascunderea o decide moderatorul (surse/moderare.json) */
+export function goneReported(log, now = Date.now()) {
+  const recent = log.filter(([t]) => now - t < GONE_WINDOW);
+  const gone = recent.filter(([, k]) => k === 'gone');
+  const alive = recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'queue'].includes(k)).length;
+  return gone.length >= GONE_MIN && new Set(gone.map(([t]) => Math.floor(t / 86400_000))).size >= GONE_DAYS && gone.length > alive;
+}
 export const KEEP_DAYS = 90;             // rapoartele mai vechi de 90 de zile se uită
 export const PUBLISHED = 'https://tronul.fediverse.ro/app/reports.json';
 
@@ -54,24 +64,28 @@ export function cleanScore(log, now = Date.now()) {
   return Math.round(100 * (good + 0.5) / (good + bad + 1));
 }
 
-export function publicView(state, now = Date.now()) {
+export function publicView(state, now = Date.now(), mod = {}) {
+  const hidden = new Set(mod.hide || []);
   const toilets = {};
   for (const [id, c] of Object.entries(state.toilets || {})) {
     const sorted = [...c.log].sort((a, b) => a[0] - b[0]);
     const lastStatus = [...sorted].reverse().find(([, k]) => STATUS.includes(k));
     const lastFee = [...sorted].reverse().find(([, k]) => k === 'free' || k === 'paid');
-    const out = { n: c.n, score: cleanScore(sorted, now), total: sorted.length };
+    const n = {}; for (const [, k] of sorted) n[k] = (n[k] || 0) + 1;
+    const out = { n, score: cleanScore(sorted, now), total: sorted.length };
     if (lastStatus) { out.s = lastStatus[1]; out.t = lastStatus[0]; }
     if (lastFee) out.fee = lastFee[1] === 'paid' ? 1 : 0;
-    const gone = c.n.gone || 0, alive = (c.n.ok || 0) + (c.n.dirty || 0) + (c.n.paper || 0) + (c.n.queue || 0);
-    if (gone >= 3 && gone > alive) out.gone = true;
+    if (sorted.filter(([t, k]) => k === 'closed' && now - t < 6 * 3600_000).length >= 2) out.closed2 = true;
+    if (goneReported(sorted, now)) out.goneReported = true;
+    if (hidden.has(id)) out.gone = true;
     toilets[id] = out;
   }
   const added = [];
   for (const [id, a] of Object.entries(state.added || {})) {
-    const hours = new Set(a.votes.map(t => Math.floor(t / 3600_000)));
-    if (hours.size >= MIN_CONFIRM) added.push([a.lat, a.lon, id, a.name || '', a.fee, -1, 0, '', '', '', a.votes.length]);
+    const days = new Set(a.votes.map(t => Math.floor(t / 86400_000)));
+    if (!hidden.has(id) && a.votes.length >= MIN_CONFIRM && days.size >= MIN_DAYS) added.push([a.lat, a.lon, id, a.name || '', a.fee, -1, 0, '', '', '', a.votes.length]);
   }
+  for (const id of hidden) toilets[id] ||= { n: {}, total: 0, score: -1, gone: true };
   return { at: new Date(now).toISOString(), toilets, added };
 }
 
@@ -83,7 +97,7 @@ export function seed(pub) {
     if (v.s && v.t) log.push([v.t, v.s]);
     toilets[id] = { n: { ...v.n }, log };
   }
-  for (const a of pub.added || []) added[a[2]] = { lat: a[0], lon: a[1], fee: a[4], name: a[3], votes: Array.from({ length: a[10] || MIN_CONFIRM }, (_, i) => Date.now() - (i + 1) * 3600_000) };
+  for (const a of pub.added || []) added[a[2]] = { lat: a[0], lon: a[1], fee: a[4], name: a[3], votes: Array.from({ length: a[10] || MIN_CONFIRM }, (_, i) => Date.now() - (i + 1) * 86400_000) };
   return { toilets, added, seen: {} };
 }
 
@@ -114,7 +128,9 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const added = merge(state, reports);
   for (const f of [stateFile, outFile]) mkdirSync(dirname(f), { recursive: true });
   writeFileSync(stateFile, JSON.stringify(state));
-  const pub = publicView(state);
+  let mod = {};
+  try { mod = JSON.parse(readFileSync(new URL('../surse/moderare.json', import.meta.url), 'utf8')); } catch (e) { console.error('moderare.json:', e.message); }
+  const pub = publicView(state, Date.now(), mod);
   writeFileSync(outFile, JSON.stringify(pub));
   console.log(`evenimente ${raw.size}, valide ${reports.length}, noi ${added}, toalete cu rapoarte ${Object.keys(pub.toilets).length}, adăugate ${pub.added.length}`);
   process.exit(0);

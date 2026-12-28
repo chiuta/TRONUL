@@ -16,6 +16,8 @@ const PORT = Number(process.env.PORT) || 8787, HOST = process.env.HOST || '0.0.0
 const PUBLIC = path.resolve(process.env.TRONUL_PUBLIC || path.join(__dirname, '..', 'public'));
 const DATA = path.resolve(process.env.TRONUL_DATA || path.join(__dirname, '..', 'data', 'tronul-data.json'));
 const DEMO = process.env.TRONUL_DEMO === '1';
+const TRUST_PROXY = process.env.TRONUL_TRUST_PROXY === '1';
+function moderation() { try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'surse', 'moderare.json'), 'utf8')).hide || []); } catch { return new Set(); } }
 const ORIGIN = process.env.TRONUL_ORIGIN || '*';
 const TYPES = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
 const STATUS = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'];
@@ -51,7 +53,8 @@ function cleanScore(log, now = Date.now()) {
   return good + bad < .3 ? -1 : Math.round(100 * (good + .5) / (good + bad + 1));
 }
 function view(id, now = Date.now()) {
-  const c = state.toilets[id]; if (!c) return null;
+  const hidden = moderation().has(id);
+  const c = state.toilets[id] || (hidden ? { log: [] } : null); if (!c) return null;
   const log = c.log.filter(([t]) => now - t < KEEP_MS);
   const last = [...log].reverse().find(([, k]) => STATUS.includes(k));
   const fee = [...log].reverse().find(([, k]) => k === 'free' || k === 'paid');
@@ -59,12 +62,15 @@ function view(id, now = Date.now()) {
   const o = { id, n, total: log.length, score: cleanScore(log, now) };
   if (last) { o.s = last[1]; o.t = last[0]; o.live = now - last[0] < LIVE_MS; }
   if (fee) o.fee = fee[1] === 'paid' ? 1 : 0;
-  if ((n.gone || 0) >= 3 && n.gone > (n.ok || 0) + (n.dirty || 0) + (n.paper || 0) + (n.queue || 0)) o.gone = true;
+  const recent = log.filter(([t]) => now - t < 30 * 86400_000), gone = recent.filter(([, k]) => k === 'gone');
+  if (gone.length >= 5 && new Set(gone.map(([t]) => Math.floor(t / 86400_000))).size >= 3 && gone.length > recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'queue'].includes(k)).length) o.goneReported = true;
+  if (log.filter(([t, k]) => k === 'closed' && now - t < LIVE_MS).length >= 2) o.closed2 = true;
+  if (hidden) o.gone = true;
   return o;
 }
 function addedList() {
-  // pe server avem dispozitive distincte (hash), deci 2 dispozitive ajung; pe relee (aggregate.mjs) cerem 2 ore diferite
-  return Object.entries(state.added).filter(([, a]) => a.devs.length >= 2)
+  // server: 3 adrese diferite (hash IP), în cel puțin 2 zile
+  return Object.entries(state.added).filter(([id, a]) => !moderation().has(id) && a.devs.length >= 3 && new Set(a.votes.map(t => Math.floor(t / 86400_000))).size >= 2)
     .map(([id, a]) => [a.lat, a.lon, id, a.name || '', a.fee, -1, 0, '', '', '', a.votes.length]);
 }
 function report(body, dev) {
@@ -112,7 +118,7 @@ function inBbox(bbox) {
   const [s, w, n, e] = bbox; let out = [...demo];
   let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'osm', 'index.json'), 'utf8')).files || {}; } catch {}
   for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) out.push(...osm(c));
-  try { out.push(...(JSON.parse(fs.readFileSync(path.join(PUBLIC, 'surse.json'), 'utf8')).p || [])); } catch {}
+  for (const f of ['surse.json', 'overture.json']) try { out.push(...(JSON.parse(fs.readFileSync(path.join(PUBLIC, f), 'utf8')).p || [])); } catch {}
   out.push(...addedList());
   return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 20000);
 }
@@ -149,7 +155,8 @@ function serveStatic(req, res, p) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname;
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  // X-Forwarded-For e crezut doar în spatele unui proxy declarat; luăm ultima valoare (cea adăugată de proxy)
+  const ip = (TRUST_PROXY && (req.headers['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress || '?';
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }); return res.end(); }
   try {
     if (p === '/health') return json(res, 200, { ok: true, uptime: process.uptime(), toilets: Object.keys(state.toilets).length, clients: clients.size });
@@ -167,7 +174,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/report' && req.method === 'POST') {
       if (limited(ip)) return json(res, 429, { error: 'prea multe rapoarte — respiră, revino într-un minut' });
       const body = await readBody(req);
-      return json(res, 200, report(body, hashDevice(body.device || ip)));
+      return json(res, 200, report(body, hashDevice(ip)));
     }
     if (p === '/api/stream') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'Access-Control-Allow-Origin': ORIGIN, 'X-Accel-Buffering': 'no' });
@@ -180,4 +187,4 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { return json(res, 400, { error: e.message }); }
 });
 server.listen(PORT, HOST, () => console.log(`TRONUL ${pkg.version} 🚽👑 ascultă pe http://${HOST}:${PORT}${DEMO ? ' (DEMO)' : ''}`));
-module.exports = { server, report, view, cleanScore, inBbox };
+module.exports = { state, server, report, view, cleanScore, inBbox };

@@ -6,12 +6,13 @@ const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
 
-let base, srv;
+let base, srv, state;
 before(async () => {
   process.env.PORT = '0';
   process.env.TRONUL_DEMO = '1';
+  process.env.TRONUL_TRUST_PROXY = '1';
   process.env.TRONUL_DATA = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tronul-')), 'data.json');
-  srv = require('../server/server.js').server;
+  ({ server: srv, state } = require('../server/server.js'));
   await new Promise(r => srv.once('listening', r).listening && r());
   base = `http://127.0.0.1:${srv.address().port}`;
 });
@@ -33,7 +34,7 @@ test('/api/toilets cu bbox întoarce toaletele demo', async () => {
 });
 
 test('POST /api/report → stare live, anti-duplicat, status', async () => {
-  const post = (b, dev = 'test-dev') => fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, device: dev }) });
+  const post = (b, dev = 'test-dev') => fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': 'ip-' + dev }, body: JSON.stringify({ ...b, device: dev }) });
   const r1 = await (await post({ id: 'demo0', type: 'dirty' })).json();
   assert.equal(r1.ok, true); assert.equal(r1.toilet.s, 'dirty'); assert.equal(r1.toilet.live, true);
   const r2 = await (await post({ id: 'demo0', type: 'ok' })).json();
@@ -48,15 +49,17 @@ test('POST /api/report → stare live, anti-duplicat, status', async () => {
   assert.ok(unknown.error);
 });
 
-test('toaletă nouă: apare public după 2 dispozitive', async () => {
-  const post = (b, dev) => fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...b, device: dev }) }).then(r => r.json());
-  const a = await post({ type: 'new', lat: 44.4500, lon: 26.0900, fee: 0, name: 'WC <nou>' }, 'd1');
+test('toaletă nouă: 3 adrese în 2 zile; schimbarea câmpului „device” nu ajută', async () => {
+  const post = (b, ip, dev = ip) => fetch(base + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify({ ...b, device: dev }) }).then(r => r.json());
+  const a = await post({ type: 'new', lat: 44.4500, lon: 26.0900, fee: 0, name: 'WC <nou>' }, 'ip1');
   assert.equal(a.ok, true); assert.equal(a.visible, false);
-  const b = await post({ type: 'confirm', id: a.id }, 'd2');
-  assert.equal(b.votes, 2);
-  const list = await (await fetch(base + '/api/toilets?bbox=44.40,26.05,44.48,26.15')).json();
-  const added = list.toilets.find(t => t[2] === a.id);
-  assert.ok(added); assert.equal(added[3], 'WC nou');
+  assert.equal((await post({ type: 'confirm', id: a.id }, 'ip1', 'alt-nume')).votes, 1);
+  await post({ type: 'confirm', id: a.id }, 'ip2');
+  assert.equal((await post({ type: 'confirm', id: a.id }, 'ip3')).votes, 3);
+  const get = async () => (await (await fetch(base + '/api/toilets?bbox=44.40,26.05,44.48,26.15')).json()).toilets.find(t => t[2] === a.id);
+  assert.equal(await get(), undefined); // toate în aceeași zi
+  state.added[a.id].votes[0] -= 2 * 86400_000;
+  assert.equal((await get())[3], 'WC nou');
   const abroad = await post({ type: 'new', lat: 48.85, lon: 2.35 }, 'd1');
   assert.ok(abroad.error);
 });

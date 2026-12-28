@@ -122,3 +122,7 @@ the style is "one file, zero dependencies, everything explained in comments".
 
 To OpenStreetMap contributors, the Leaflet authors, the operators of public Nostr relays, and everyone
 who leaves a word for the next person.
+
+## Trust and moderation (1.5)
+
+A user-added toilet needs 3 votes over at least 2 days; "gone" reports only warn, and hiding is a moderator decision (`surse/moderare.json`). Presumed points are hidden within 300 m of a confirmed one. Sources are labelled operator/city hall, press or unverified. Data layers include Overture Maps. Behind a proxy set `TRONUL_TRUST_PROXY=1`.

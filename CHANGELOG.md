@@ -2,6 +2,11 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.5.0 — 2026-12-28
+- Anti-abuz: praguri noi pentru toalete adăugate, „nu mai există” și „închisă”; moderare; serverul numără adrese IP, nu identificatorul trimis de client.
+- Etichete de sursă corecte; punctele presupuse ascunse lângă cele confirmate; „accesibilitate necunoscută” afișată.
+- Serverul include stratul Overture; export pentru verificare OSM; plan de testare.
+
 ## 1.4.0 — 2026-12-28
 - Strat Overture Maps (benzinării, mall-uri, lanțuri fast-food, toalete publice), fără dubluri cu OpenStreetMap.
 - docs/CERERE-544.md: model de cerere pentru listele primăriilor.

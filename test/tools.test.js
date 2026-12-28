@@ -40,11 +40,21 @@ test('aggregate: merge + publicView + scor de curățenie', async () => {
   const pub = A.publicView(state, now);
   assert.equal(pub.toilets.n1.s, 'dirty'); assert.equal(pub.toilets.n1.fee, 1); assert.equal(pub.toilets.n1.total, 3);
   assert.ok(pub.toilets.n1.score >= 0 && pub.toilets.n1.score <= 100);
-  assert.equal(pub.added.length, 1); // doar cea cu 2 voturi din ore diferite
-  assert.equal(pub.added[0][3], 'WC parc');
+  assert.equal(pub.added.length, 0); // 2 voturi nu ajung
+  const later = now + 86400_000;
+  A.merge(state, [{ id: 'g', t: later, type: 'confirm', toilet: 'x444361_261027' }], later);
+  const pub2 = A.publicView(state, later);
+  assert.equal(pub2.added[0][3], 'WC parc'); // 3 voturi, 2 zile
+  assert.equal(A.publicView(state, later, { hide: ['x444361_261027', 'n5'] }).added.length, 0);
+  assert.equal(A.publicView(state, later, { hide: ['n5'] }).toilets.n5.gone, true);
+  const day = 86400_000, gone = n => Array.from({ length: n }, (_, i) => [now - (i % 3) * day, 'gone']);
+  assert.equal(A.goneReported(gone(4), now), false);
+  assert.equal(A.goneReported(gone(5), now), true);
+  assert.equal(A.goneReported(Array.from({ length: 50 }, () => [now, 'gone']), now), false); // o singură zi
+  assert.equal(A.goneReported(gone(9), now + 40 * day), false); // expiră
   assert.equal(A.cleanScore([], now), -1);
   assert.ok(A.cleanScore([[now, 'ok'], [now, 'ok'], [now, 'ok']], now) > A.cleanScore([[now, 'dirty'], [now, 'dirty']], now));
-  const seeded = A.seed(pub);
+  const seeded = A.seed(pub2);
   assert.ok(seeded.toilets.n1.log.length >= 3);
   assert.ok(seeded.added['x444361_261027']);
 });

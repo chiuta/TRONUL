@@ -70,6 +70,16 @@ tron și cum e acolo?*
 6. **Fără server.** Totul de mai sus rulează pe GitHub Pages: fișiere statice + relee Nostr + GitHub
    Actions. Serverul Node este un bonus pentru cine vrea rapoarte instantanee (SSE) sau o instalare proprie.
 
+## Încredere și moderare (1.5)
+
+- Toaletă adăugată: apare după 3 voturi din cel puțin 2 zile. Rapoartele prin relee folosesc chei de unică folosință, deci pragul scumpește abuzul, dar nu îl exclude.
+- „Nu mai există”: doar un avertisment (minim 5 rapoarte în 3 zile, în 30 de zile). Ascunderea o face moderatorul în `surse/moderare.json`.
+- Punctele presupuse se ascund când există una confirmată la cel mult 300 m.
+- Surse: „Primărie / operator”, „Din presă” sau „Sursă neverificată”.
+- Surse de date: OpenStreetMap, Sector 1, listă curată și Overture Maps (`overture.json`, și în modul server).
+- Server în spatele unui proxy: setați `TRONUL_TRUST_PROXY=1`.
+- Testare: `docs/TESTARE.md`.
+
 ## Confidențialitate
 
 - **Fără conturi, fără e-mail, fără telefon, fără cookie-uri de urmărire.**

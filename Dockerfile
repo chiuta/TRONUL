@@ -18,6 +18,7 @@ WORKDIR /app
 COPY package.json LICENSE NOTICE ./
 COPY server/ ./server/
 COPY public/ ./public/
+COPY surse/moderare.json ./surse/
 RUN mkdir -p /app/data && chown -R node:node /app
 VOLUME ["/app/data"]
 USER node
