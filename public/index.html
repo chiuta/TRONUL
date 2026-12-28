@@ -59,6 +59,8 @@ html[data-contrast=high] .leaflet-layer{filter:grayscale(1) contrast(1.4) bright
 .icon:active{transform:scale(.95)}
 
 /* filtre */
+.cl>div{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0008}
+.cl b{display:flex;align-items:center;justify-content:center;width:calc(100% - 9px);height:calc(100% - 9px);border-radius:50%;background:#1b1033;color:#fff;font-size:12px}
 #filters{position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:6px;padding:0 10px;overflow-x:auto;scrollbar-width:none;z-index:999}
 #filters::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);box-shadow:var(--shadow);font-weight:600;font-size:.9em}
@@ -197,7 +199,7 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 /* ===================== i18n ===================== */
 const I18N = {
 ro:{f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
@@ -334,9 +336,11 @@ applyPrefs();
 /* ===================== harta ===================== */
 const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
 const url = new URL(location.href);
-const view0 = store.get('view', null);
+const RO = [[43.6, 20.3], [48.3, 29.7]];
 const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
-  .setView([+url.searchParams.get('lat') || view0?.[0] || 44.4361, +url.searchParams.get('lon') || view0?.[1] || 26.1027], +url.searchParams.get('z') || view0?.[2] || 14);
+  ;
+if (url.searchParams.get('lat') && url.searchParams.get('lon')) map.setView([+url.searchParams.get('lat'), +url.searchParams.get('lon')], +url.searchParams.get('z') || 15);
+else map.fitBounds(RO);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · TRONUL' }).addTo(map);
 const renderer = L.canvas({ padding: .5 });
@@ -371,11 +375,11 @@ async function loadCounty(c) {
   if (DATA.counties[c] || DATA.loading[c]) return;
   DATA.loading[c] = true;
   try { DATA.counties[c] = (await (await fetch(`osm/${c}.json`)).json()).p || []; } catch { DATA.counties[c] = []; }
-  delete DATA.loading[c]; render();
+  delete DATA.loading[c]; renderSoon();
 }
 let serverList = [], serverFetchTimer = 0;
 function visibleToilets() {
-  const b = map.getBounds(), s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast();
+  const b = map.getBounds().pad(.2), s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast();
   let list = [];
   if (serverMode) list = serverList;
   else {
@@ -463,14 +467,38 @@ function colorOf(x) {
   const fee = feeOf(x);
   return fee === 0 ? '#3ddc84' : fee === 1 ? '#ffb020' : '#8a9bb8';
 }
+const CLUSTER_UNTIL = 15, CELL = 74;
+let renderQueued = 0;
+function renderSoon() { if (!renderQueued) renderQueued = requestAnimationFrame(() => { renderQueued = 0; render(); }); }
+function addCluster(g) {
+  const n = g.items.length, size = n < 10 ? 32 : n < 100 ? 38 : n < 1000 ? 46 : 54;
+  const f = g.f / n * 360, p = f + g.p / n * 360;
+  const at = [g.lat / n, g.lon / n];
+  const icon = L.divIcon({ className: 'cl', iconSize: [size, size], html: `<div style="background:conic-gradient(#3ddc84 0 ${f}deg,#ffb020 ${f}deg ${p}deg,#8a9bb8 ${p}deg)"><b>${n}</b></div>` });
+  layer.addLayer(L.marker(at, { icon, title: String(n), alt: String(n) }).on('click', () => {
+    const b = L.latLngBounds(g.items.map(x => [x[0], x[1]]));
+    map.setView(b.getCenter(), Math.min(17, Math.max(map.getZoom() + 2, map.getBoundsZoom(b.pad(.2)))));
+  }));
+}
 function render() {
   const list = visibleToilets(), z = map.getZoom();
   layer.clearLayers(); markers.clear();
   let nF = 0, nP = 0, shown = 0;
-  const r = z >= 16 ? 9 : z >= 14 ? 7 : z >= 12 ? 5 : 3.5;
+  const r = z >= 16 ? 9 : z >= 14 ? 7 : z >= 12 ? 5 : 4.5;
+  const view = map.getBounds(), cells = new Map();
   for (const x of list) {
     if (!passes(x)) continue;
-    shown++; const fee = feeOf(x); if (fee === 0) nF++; else if (fee === 1) nP++;
+    const fee = feeOf(x);
+    if (view.contains([x[0], x[1]])) { shown++; if (fee === 0) nF++; else if (fee === 1) nP++; }
+    // sub zoom 15 grupăm punctele pe o grilă de pixeli; cel selectat rămâne separat
+    let key = x[2];
+    if (z < CLUSTER_UNTIL && !(current && current[2] === x[2])) { const p = map.project([x[0], x[1]], z); key = Math.floor(p.x / CELL) + '_' + Math.floor(p.y / CELL); }
+    let g = cells.get(key); if (!g) cells.set(key, g = { items: [], lat: 0, lon: 0, f: 0, p: 0 });
+    g.items.push(x); g.lat += x[0]; g.lon += x[1]; if (fee === 0) g.f++; else if (fee === 1) g.p++;
+  }
+  for (const g of cells.values()) {
+    if (g.items.length > 1) { addCluster(g); continue; }
+    const x = g.items[0];
     const m = L.circleMarker([x[0], x[1]], { renderer, radius: r, color: '#1b1033', weight: 1.5, fillColor: colorOf(x), fillOpacity: .95 })
       .on('click', () => showSheet(x));
     if (x[6] & F.INSIDE) m.setStyle({ dashArray: '2 2', color: '#fff' });
@@ -490,7 +518,6 @@ function updateStats(s) {
   el.textContent = s.n ? t('stats', s) : t('stats_none');
 }
 map.on('moveend zoomend', () => {
-  const c = map.getCenter(); store.set('view', [+c.lat.toFixed(5), +c.lng.toFixed(5), map.getZoom()]);
   if (serverMode) { clearTimeout(serverFetchTimer); serverFetchTimer = setTimeout(fetchServer, 250); } else render();
 });
 
@@ -770,7 +797,7 @@ const welcome = document.getElementById('welcome');
 const URGENT_START = url.searchParams.get('urgent') === '1';
 if (!store.get('seen', false) && !url.searchParams.get('t') && !URGENT_START) { welcome.classList.add('show'); }
 document.getElementById('wLang').onclick = e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; store.set('lang', lang); applyLang(); } };
-document.getElementById('wGo').onclick = () => { welcome.classList.remove('show'); store.set('seen', true); locate(pos => map.setView(pos, 16), true); };
+document.getElementById('wGo').onclick = () => { welcome.classList.remove('show'); store.set('seen', true); locate(() => {}, true); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); body.classList.remove('picking'); } });
 
 (async () => {

@@ -114,7 +114,7 @@ function inBbox(bbox) {
   for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) out.push(...osm(c));
   try { out.push(...(JSON.parse(fs.readFileSync(path.join(PUBLIC, 'surse.json'), 'utf8')).p || [])); } catch {}
   out.push(...addedList());
-  return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 3000);
+  return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 20000);
 }
 
 /* ---------- SSE ---------- */

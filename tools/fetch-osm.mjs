@@ -16,7 +16,7 @@ export const PUBLISHED = 'https://tronul.fediverse.ro/app/osm/';
 const UA = 'TRONUL/1.0 (+https://tronul.fediverse.ro)';
 
 export const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
-export const FORMAT = 2; // schimbat → toate județele se descarcă din nou
+export const FORMAT = 3; // schimbat → toate județele se descarcă din nou
 
 // locuri care de regulă au toaletă pentru clienți / călători, chiar dacă OSM nu o notează
 const CHAINS = /mc ?donald|kfc|burger ?king|subway|mesopotamia/i;
@@ -31,6 +31,8 @@ export function venueKind(t) {
   if (t.railway === 'station' && t.station !== 'subway') return 'Gară';
   if (t.amenity === 'bus_station') return 'Autogară';
   if (t.aeroway === 'terminal') return 'Aeroport';
+  if (t.amenity === 'marketplace') return 'Piață';
+  if (t.highway === 'services' || t.highway === 'rest_area') return 'Popas';
   return '';
 }
 
@@ -44,8 +46,11 @@ function query(c) {
     + 'nwr["toilets"="yes"]["public_transport"="station"](area.a);'
     + 'nwr["toilets"="yes"]["tourism"~"^(museum|information|attraction)$"](area.a);'
     + 'nwr["toilets"="yes"]["leisure"~"^(park|sports_centre|swimming_pool|beach_resort)$"](area.a);'
+    + 'nwr["toilets"="yes"](area.a);'
     + 'nwr["amenity"="public_bath"]["access"!~"^(private|no)$"](area.a);)->.p;.p out center tags;'
     + '(nwr["amenity"~"^(fuel|bus_station)$"](area.a);'
+    + 'nwr["amenity"="marketplace"](area.a);'
+    + 'nwr["highway"~"^(services|rest_area)$"](area.a);'
     + 'nwr["amenity"="fast_food"]["brand"~"Mc ?Donald|KFC|Burger ?King|Subway|Mesopotamia",i](area.a);'
     + 'nwr["shop"~"^(mall|department_store)$"](area.a);'
     + 'nwr["shop"~"^(supermarket|doityourself|furniture|wholesale)$"]["name"~"Kaufland|Carrefour|Auchan|Dedeman|Leroy|Hornbach|Selgros|Metro|IKEA|Jumbo|Brico",i](area.a);'
