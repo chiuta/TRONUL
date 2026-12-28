@@ -108,7 +108,8 @@
   "An bhfuil an rí nocht? Níl — tá an rí ar an ríchathaoir.",
   "Sábhálann ríchathaoir in am an choróin.",
   "Táimid uile cothrom os comhair na ríchathaoireach.",
-  "An té a chuardaíonn, aimsíonn sé. An té a bhfuil deifir air, brúnn sé ÉIGEANDÁIL."
+  "An té a chuardaíonn, aimsíonn sé. An té a bhfuil deifir air, brúnn sé ÉIGEANDÁIL.",
+  "An áit a dtéann fiú an rí de shiúl na gcos? Taispeánfaimid duit í."
  ],
  "walk_near": "Cúpla coiscéim uait — coinnigh ort!",
  "walk_mid": "Siúlóid bhríomhar agus tá tú ann.",
@@ -118,5 +119,16 @@
  "out_area": "Lasmuigh den limistéar clúdaithe (LEE agus an Eilvéis).",
  "map_label": "Léarscáil",
  "filters_label": "Scagairí",
- "locate_label": "Cá bhfuil mé?"
+ "locate_label": "Cá bhfuil mé?",
+ "st_flush": "Tá an t-uisce ag rith i gcónaí",
+ "st_covers": "Gan clúdaigh suíocháin",
+ "etq_title": "Béasa na ríchathaoireach",
+ "etq": [
+  "Ná seas ar an suíochán ná ar an gclúdach.",
+  "Sruthlaigh an leithreas.",
+  "Cinntigh gur tháinig an cnaipe ar ais agus gur stop an t-uisce.",
+  "Fág an babhla glan; is cara leat an scuab.",
+  "Cuir gach rud nach páipéar leithris é sa bhosca bruscair.",
+  "Nigh do lámha."
+ ]
 }

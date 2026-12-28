@@ -108,7 +108,8 @@
   "Karalis ir kails? Nē — karalis sēž tronī.",
   "Laikus atrasts tronis glābj kroni.",
   "Troņa priekšā visi ir vienlīdzīgi.",
-  "Kas meklē, tas atrod. Kas steidzas, spiež STEIDZAMI."
+  "Kas meklē, tas atrod. Kas steidzas, spiež STEIDZAMI.",
+  "Kurp pat karalis iet kājām? Mēs parādīsim."
  ],
  "walk_near": "Divu soļu attālumā — turies!",
  "walk_mid": "Žiglā solī un esi klāt.",
@@ -118,5 +119,16 @@
  "out_area": "Ārpus aptvertās teritorijas (EEZ un Šveice).",
  "map_label": "Karte",
  "filters_label": "Filtri",
- "locate_label": "Kur es esmu?"
+ "locate_label": "Kur es esmu?",
+ "st_flush": "Ūdens nepārtraukti tek",
+ "st_covers": "Nav sēdvirsmas pārklāju",
+ "etq_title": "Troņa manieres",
+ "etq": [
+  "Nekāpiet ar kājām uz poda sēdekļa vai vāka.",
+  "Noskalojiet ūdeni.",
+  "Pārbaudiet, vai poga atgriezusies un ūdens vairs netek.",
+  "Atstājiet podu tīru; birste ir jūsu draugs.",
+  "Viss, kas nav tualetes papīrs, jāmet atkritumu tvertnē.",
+  "Nomazgājiet rokas."
+ ]
 }

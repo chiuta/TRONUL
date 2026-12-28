@@ -108,7 +108,8 @@
   "Is de koning naakt? Nee — de koning zit op de troon.",
   "Een troon op tijd redt de kroon.",
   "Voor de troon zijn we allemaal gelijk.",
-  "Wie zoekt, die vindt. Wie haast heeft, drukt op NOODGEVAL."
+  "Wie zoekt, die vindt. Wie haast heeft, drukt op NOODGEVAL.",
+  "Waar zelfs de keizer te voet heen gaat? Wij wijzen de weg."
  ],
  "walk_near": "Twee stappen verder — hou vol!",
  "walk_mid": "Even flink doorstappen en je bent er.",
@@ -118,5 +119,16 @@
  "out_area": "Buiten het gedekte gebied (EER en Zwitserland).",
  "map_label": "Kaart",
  "filters_label": "Filters",
- "locate_label": "Waar ben ik?"
+ "locate_label": "Waar ben ik?",
+ "st_flush": "Water blijft lopen",
+ "st_covers": "Geen toiletbrilhoezen",
+ "etq_title": "Troonmanieren",
+ "etq": [
+  "Ga niet op de bril of het deksel staan.",
+  "Spoel door.",
+  "Controleer of de knop terug omhoog is en het water stopt.",
+  "Laat de pot schoon achter; de borstel is je vriend.",
+  "Alles behalve toiletpapier hoort in de prullenbak.",
+  "Was je handen."
+ ]
 }

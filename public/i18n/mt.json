@@ -108,7 +108,8 @@
   "Ir-re għarwien? Le — ir-re fuq it-tron.",
   "Tron fil-ħin isalva l-kuruna.",
   "Quddiem it-tron aħna lkoll indaqs.",
-  "Min ifittex isib. Min hu mgħaġġel jagħfas EMERĠENZA."
+  "Min ifittex isib. Min hu mgħaġġel jagħfas EMERĠENZA.",
+  "Fejn anki r-re jmur bil-mixi? Aħna nuruk."
  ],
  "walk_near": "Żewġ passi 'l bogħod — żomm iebes!",
  "walk_mid": "Mixja ħafifa u wasalt.",
@@ -118,5 +119,16 @@
  "out_area": "Barra miż-żona koperta (ŻEE u l-Iżvizzera).",
  "map_label": "Mappa",
  "filters_label": "Filtri",
- "locate_label": "Fejn jien?"
+ "locate_label": "Fejn jien?",
+ "st_flush": "L-ilma jibqa’ nieżel",
+ "st_covers": "M’hemmx għata għas-sit",
+ "etq_title": "Manjieri tat-tron",
+ "etq": [
+  "Titlax b’saqajk fuq is-sit jew l-għatu.",
+  "Iflaxxja.",
+  "Iċċekkja li l-buttuna reġgħet telgħet u l-ilma waqaf.",
+  "Ħalli t-tojlit nadif; il-pinzell huwa ħabib tiegħek.",
+  "Kulma mhuwiex karta tat-tojlit imur fil-landa taż-żibel.",
+  "Aħsel idejk."
+ ]
 }

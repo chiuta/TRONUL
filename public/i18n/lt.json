@@ -108,7 +108,8 @@
   "Karalius nuogas? Ne — karalius soste.",
   "Laiku rastas sostas išgelbsti karūną.",
   "Prieš sostą visi lygūs.",
-  "Kas ieško, tas randa. Kas skuba, spaudžia SKUBU."
+  "Kas ieško, tas randa. Kas skuba, spaudžia SKUBU.",
+  "Kur ir karalius pėsčias eina? Mes parodysime."
  ],
  "walk_near": "Vos du žingsniai — laikykis!",
  "walk_mid": "Žvaliu žingsniu — ir jūs vietoje.",
@@ -118,5 +119,16 @@
  "out_area": "Už aprėpiamos teritorijos ribų (EEE ir Šveicarija).",
  "map_label": "Žemėlapis",
  "filters_label": "Filtrai",
- "locate_label": "Kur aš esu?"
+ "locate_label": "Kur aš esu?",
+ "st_flush": "Vanduo nuolat bėga",
+ "st_covers": "Nėra sėdynės užtiesalų",
+ "etq_title": "Sosto etiketas",
+ "etq": [
+  "Nelipkite kojomis ant sėdynės ar dangčio.",
+  "Nuleiskite vandenį.",
+  "Patikrinkite, ar mygtukas grįžo ir vanduo nustojo bėgti.",
+  "Palikite klozetą švarų; šepetys jums padės.",
+  "Visa, kas nėra tualetinis popierius, meskite į šiukšlinę.",
+  "Nusiplaukite rankas."
+ ]
 }

@@ -4,7 +4,7 @@
  * /api/*, tile-uri OSM și orice altceva: doar rețea (niciodată din cache).
  * La schimbarea versiunii, cache-urile vechi ale aplicației sunt șterse; datele rămân. */
 'use strict';
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const CACHE = 'tronul-' + VERSION + '-1';
 const DATA_CACHE = 'tronul-data'; // datele descărcate rămân și la schimbarea versiunii
 const isData = path => /\/(osm\/[^/]+\.json|reports\.json|surse(-eu)?\.json|overture\.json)$/.test(path);

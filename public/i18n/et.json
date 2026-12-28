@@ -108,7 +108,8 @@
   "Kas kuningas on alasti? Ei — kuningas istub troonil.",
   "Õigel ajal leitud troon päästab krooni.",
   "Trooni ees oleme kõik võrdsed.",
-  "Kes otsib, see leiab. Kellel on kiire, see vajutab nuppu „HÄDAOLUKORD“."
+  "Kes otsib, see leiab. Kellel on kiire, see vajutab nuppu „HÄDAOLUKORD“.",
+  "Kuhu kuningaski jala läheb? Näitame teed."
  ],
  "walk_near": "Paari sammu kaugusel — pea vastu!",
  "walk_mid": "Reibas jalutuskäik ja oledki kohal.",
@@ -118,5 +119,16 @@
  "out_area": "Väljaspool kaetud ala (EMP ja Šveits).",
  "map_label": "Kaart",
  "filters_label": "Filtrid",
- "locate_label": "Kus ma olen?"
+ "locate_label": "Kus ma olen?",
+ "st_flush": "Vesi jookseb pidevalt",
+ "st_covers": "Prill-laua katteid pole",
+ "etq_title": "Trooni kombed",
+ "etq": [
+  "Ära roni jalgadega prill-laua ega kaane peale.",
+  "Tõmba vett.",
+  "Kontrolli, et nupp on üles tagasi tulnud ja vesi ei jookse.",
+  "Jäta pott puhtaks; hari on su sõber.",
+  "Kõik, mis pole tualettpaber, läheb prügikasti.",
+  "Pese käed."
+ ]
 }

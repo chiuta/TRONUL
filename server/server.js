@@ -19,8 +19,8 @@ const DEMO = process.env.TRONUL_DEMO === '1';
 const TRUST_PROXY = process.env.TRONUL_TRUST_PROXY === '1';
 function moderation() { try { return new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'surse', 'moderare.json'), 'utf8')).hide || []); } catch { return new Set(); } }
 const ORIGIN = process.env.TRONUL_ORIGIN || '*';
-const TYPES = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
-const STATUS = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'];
+const TYPES = ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
+const STATUS = ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue', 'closed', 'gone'];
 const LIVE_MS = 6 * 3600_000, KEEP_MS = 90 * 86400_000, RATE = 20;
 
 /* ---------- stare ---------- */
@@ -52,7 +52,7 @@ function cleanScore(log, now = Date.now()) {
   for (const [t, k] of log) {
     const w = Math.pow(0.5, (now - t) / (14 * 86400_000));
     if (k === 'ok') good += w; else if (k === 'free' || k === 'paid') good += w * .2;
-    else if (k === 'dirty' || k === 'paper') bad += w; else if (k === 'closed' || k === 'queue') bad += w * .5; else if (k === 'gone') bad += 2 * w;
+    else if (k === 'dirty' || k === 'paper' || k === 'flush') bad += w; else if (k === 'closed' || k === 'queue') bad += w * .5; else if (k === 'gone') bad += 2 * w;
   }
   return good + bad < .3 ? -1 : Math.round(100 * (good + .5) / (good + bad + 1));
 }
@@ -67,7 +67,7 @@ function view(id, now = Date.now(), mod = moderation()) {
   if (last) { o.s = last[1]; o.t = last[0]; o.live = now - last[0] < LIVE_MS; }
   if (fee) o.fee = fee[1] === 'paid' ? 1 : 0;
   const recent = log.filter(([t]) => now - t < 30 * 86400_000), gone = recent.filter(([, k]) => k === 'gone');
-  if (gone.length >= 5 && new Set(gone.map(([t]) => Math.floor(t / 86400_000))).size >= 3 && gone.length > recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'queue'].includes(k)).length) o.goneReported = true;
+  if (gone.length >= 5 && new Set(gone.map(([t]) => Math.floor(t / 86400_000))).size >= 3 && gone.length > recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue'].includes(k)).length) o.goneReported = true;
   if (log.filter(([t, k]) => k === 'closed' && now - t < LIVE_MS).length >= 2) o.closed2 = true;
   if (hidden) o.gone = true;
   return o;

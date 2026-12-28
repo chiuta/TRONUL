@@ -108,7 +108,8 @@
   "Je král nahý? Ne — král sedí na trůnu.",
   "Včasný trůn zachrání korunu.",
   "Před trůnem jsme si všichni rovni.",
-  "Kdo hledá, najde. Kdo spěchá, zmáčkne NALÉHAVÉ."
+  "Kdo hledá, najde. Kdo spěchá, zmáčkne NALÉHAVÉ.",
+  "Kam i král chodí pěšky? Ukážeme vám to."
  ],
  "walk_near": "Je to pár kroků — vydrž!",
  "walk_mid": "Svižnou chůzí jsi tam hned.",
@@ -118,5 +119,16 @@
  "out_area": "Mimo pokrytou oblast (EHP a Švýcarsko).",
  "map_label": "Mapa",
  "filters_label": "Filtry",
- "locate_label": "Kde jsem?"
+ "locate_label": "Kde jsem?",
+ "st_flush": "Voda pořád teče",
+ "st_covers": "Chybí podložky na prkénko",
+ "etq_title": "Trůnní etiketa",
+ "etq": [
+  "Nestoupejte na prkénko ani na poklop.",
+  "Spláchněte.",
+  "Zkontrolujte, že se tlačítko vrátilo a voda přestala téct.",
+  "Nechte mísu čistou; štětka je váš přítel.",
+  "Co není toaletní papír, patří do koše.",
+  "Umyjte si ruce."
+ ]
 }

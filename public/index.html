@@ -199,7 +199,7 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 /* ===================== i18n ===================== */
 const I18N = {
 ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neverificată',gone_rep:'Semnalată ca dispărută (neverificat)',wc_unknown:'Acces cu scaun rulant necunoscut',f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
@@ -221,7 +221,8 @@ ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neveri
  about:'TRONUL · date © OpenStreetMap (ODbL) · cod Apache-2.0 · fără conturi, fără urmărire',update:'Versiune nouă disponibilă.',reload:'Reîncarcă',
  stats:'{n} tronuri în zonă · {f} gratuite · {p} cu plată',stats_loading:'Se încarcă regatul…',stats_none:'Nicio toaletă pe hartă aici — mărește zona',stats_nodata:'Datele OpenStreetMap se publică la prima rulare a GitHub Actions.',
  urgent_go:'Du-mă acolo!',confirm:'Confirm că există',pending:'În așteptarea confirmării',demo:'DEMO',
- jokes:['Nevoia te învață. Noi te ducem.','Regele e gol? Nu — regele e la tron.','Un tron la timp face cât o coroană.','Toți suntem egali în fața tronului.','Cine caută, găsește. Cine se grăbește, apasă URGENȚĂ.','Tronul nu se cere, se găsește.'],
+ st_flush:"Apa curge întruna",st_covers:"Fără huse de colac",etq_title:"Manierele tronului",etq:["Nu te urca cu picioarele pe colac sau pe capac.", "Trage apa.", "Verifică: butonul a revenit și apa s-a oprit.", "Lasă vasul curat; peria e prietena ta.", "Ce nu e hârtie igienică merge la coș.", "Spală-te pe mâini."],
+ jokes:["Unde merge și împăratul pe jos? Îți arătăm noi.",'Nevoia te învață. Noi te ducem.','Regele e gol? Nu — regele e la tron.','Un tron la timp face cât o coroană.','Toți suntem egali în fața tronului.','Cine caută, găsește. Cine se grăbește, apasă URGENȚĂ.','Tronul nu se cere, se găsește.'],
  no_data_here:"Datele pentru zona asta nu sunt încă disponibile.",out_area:"În afara zonei acoperite (SEE și Elveția).",map_label:"Hartă",filters_label:"Filtre",locate_label:"Unde sunt?",
  walk_near:'E la doi pași — ține-te!',walk_mid:'Mers vioi și ai ajuns.',walk_far:'O plimbare cu scop.',walk_very:'E departe… poate un taxi?'},
 en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverified source',gone_rep:'Reported gone (unverified)',wc_unknown:'Wheelchair access unknown',f_sure:'Confirmed only',presumed:'Probably has a toilet (unconfirmed)',bath:'Public bath',official:'Official source',source:'source',approx:'position may be approximate — confirm with a report',search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
@@ -243,7 +244,8 @@ en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverifie
  about:'TRONUL · data © OpenStreetMap (ODbL) · code Apache-2.0 · no accounts, no tracking',update:'New version available.',reload:'Reload',
  stats:'{n} thrones in view · {f} free · {p} paid',stats_loading:'Loading the kingdom…',stats_none:'No toilet on the map here — zoom out',stats_nodata:'OpenStreetMap data is published on the first GitHub Actions run.',
  urgent_go:'Take me there!',confirm:'I confirm it exists',pending:'Awaiting confirmation',demo:'DEMO',
- jokes:['Need is the best teacher. We are the best guide.','Is the king naked? No — the king is on the throne.','A throne in time saves the crown.','We are all equal before the throne.','Seek and you shall find. Hurry and press EMERGENCY.'],
+ st_flush:"Water keeps running",st_covers:"No seat covers",etq_title:"Throne manners",etq:["Don’t stand on the seat or lid.", "Flush.", "Check that the button popped back and the water stopped.", "Leave the bowl clean; the brush is your friend.", "Anything that isn’t toilet paper goes in the bin.", "Wash your hands."],
+ jokes:["Where even the emperor goes on foot? We’ll show you.",'Need is the best teacher. We are the best guide.','Is the king naked? No — the king is on the throne.','A throne in time saves the crown.','We are all equal before the throne.','Seek and you shall find. Hurry and press EMERGENCY.'],
  no_data_here:"Data for this area is not available yet.",out_area:"Outside the covered area (EEA and Switzerland).",map_label:"Map",filters_label:"Filters",locate_label:"Where am I?",
  walk_near:'Two steps away — hold on!',walk_mid:'A brisk walk and you are there.',walk_far:'A walk with a purpose.',walk_very:'Far away… maybe a taxi?'},
 hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem ellenőrzött forrás',gone_rep:'Megszűntnek jelentve (nem ellenőrzött)',wc_unknown:'Akadálymentesség ismeretlen',f_sure:'Csak megerősített',presumed:'Valószínűleg van WC (nem megerősített)',bath:'Közfürdő',official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetőleges lehet — erősítsd meg jelentéssel',search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
@@ -265,7 +267,8 @@ hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem 
  about:'TRONUL · adatok © OpenStreetMap (ODbL) · kód Apache-2.0 · fiók és követés nélkül',update:'Új verzió érhető el.',reload:'Újratöltés',
  stats:'{n} trón a térképen · {f} ingyenes · {p} fizetős',stats_loading:'A királyság betöltése…',stats_none:'Itt nincs mosdó a térképen — nagyíts ki',stats_nodata:'Az OpenStreetMap adatok az első GitHub Actions futáskor jelennek meg.',
  urgent_go:'Vigyél oda!',confirm:'Megerősítem, hogy létezik',pending:'Megerősítésre vár',demo:'DEMÓ',
- jokes:['A szükség a legjobb tanító. Mi a legjobb vezető.','Meztelen a király? Nem — a király a trónon ül.','Mindenki egyenlő a trón előtt.'],
+ st_flush:"Folyik a víz",st_covers:"Nincs ülőkehuzat",etq_title:"Trónillem",etq:["Ne állj fel az ülőkére vagy a fedélre.", "Húzd le a vécét.", "Nézd meg: a gomb visszaugrott és a víz elállt.", "Hagyd tisztán a csészét; a kefe a barátod.", "Ami nem vécépapír, a kukába való.", "Moss kezet."],
+ jokes:["Ahová a király is gyalog jár? Megmutatjuk.",'A szükség a legjobb tanító. Mi a legjobb vezető.','Meztelen a király? Nem — a király a trónon ül.','Mindenki egyenlő a trón előtt.'],
  no_data_here:"Erre a területre még nincs adat.",out_area:"A lefedett területen kívül (EGT és Svájc).",map_label:"Térkép",filters_label:"Szűrők",locate_label:"Hol vagyok?",
  walk_near:'Két lépésre — tarts ki!',walk_mid:'Egy fürge séta és ott vagy.',walk_far:'Céltudatos séta.',walk_very:'Messze van… talán egy taxi?'},
 de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüfte Quelle',gone_rep:'Als nicht mehr vorhanden gemeldet (ungeprüft)',wc_unknown:'Barrierefreiheit unbekannt',f_sure:'Nur bestätigte',presumed:'Vermutlich mit WC (unbestätigt)',bath:'Öffentliches Bad',official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr sein — per Meldung bestätigen',search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
@@ -287,7 +290,8 @@ de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüft
  about:'TRONUL · Daten © OpenStreetMap (ODbL) · Code Apache-2.0 · keine Konten, kein Tracking',update:'Neue Version verfügbar.',reload:'Neu laden',
  stats:'{n} Throne im Blick · {f} kostenlos · {p} Gebühr',stats_loading:'Königreich wird geladen…',stats_none:'Keine Toilette hier auf der Karte — herauszoomen',stats_nodata:'OpenStreetMap-Daten erscheinen nach dem ersten GitHub-Actions-Lauf.',
  urgent_go:'Bring mich hin!',confirm:'Ich bestätige, dass sie existiert',pending:'Wartet auf Bestätigung',demo:'DEMO',
- jokes:['Not lehrt. Wir führen.','Ist der König nackt? Nein — der König sitzt auf dem Thron.','Vor dem Thron sind alle gleich.'],
+ st_flush:"Wasser läuft ständig",st_covers:"Keine Sitzauflagen",etq_title:"Thron-Manieren",etq:["Nicht auf Brille oder Deckel steigen.", "Spülen.", "Prüfen: Taste wieder oben und Wasser gestoppt.", "Die Schüssel sauber hinterlassen; die Bürste hilft.", "Was kein Toilettenpapier ist, kommt in den Eimer.", "Hände waschen."],
+ jokes:["Wo selbst der Kaiser zu Fuß hingeht? Wir zeigen es dir.",'Not lehrt. Wir führen.','Ist der König nackt? Nein — der König sitzt auf dem Thron.','Vor dem Thron sind alle gleich.'],
  no_data_here:"Für dieses Gebiet sind noch keine Daten verfügbar.",out_area:"Außerhalb des abgedeckten Gebiets (EWR und Schweiz).",map_label:"Karte",filters_label:"Filter",locate_label:"Wo bin ich?",
  walk_near:'Zwei Schritte — halte durch!',walk_mid:'Ein zügiger Spaziergang und du bist da.',walk_far:'Ein Spaziergang mit Ziel.',walk_very:'Weit weg… vielleicht ein Taxi?'},
 fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source non vérifiée',gone_rep:'Signalées disparues (non vérifié)',wc_unknown:'Accès fauteuil inconnu',f_sure:'Confirmées seulement',presumed:'Toilettes probables (non confirmées)',bath:'Bains publics',official:'Source officielle',source:'source',approx:'position possiblement approximative — confirme par un signalement',search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
@@ -309,7 +313,8 @@ fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source no
  about:'TRONUL · données © OpenStreetMap (ODbL) · code Apache-2.0 · sans compte, sans pistage',update:'Nouvelle version disponible.',reload:'Recharger',
  stats:'{n} trônes en vue · {f} gratuits · {p} payants',stats_loading:'Chargement du royaume…',stats_none:'Aucune toilette ici sur la carte — dézoome',stats_nodata:'Les données OpenStreetMap sont publiées au premier passage de GitHub Actions.',
  urgent_go:'Emmène-moi !',confirm:'Je confirme qu’il existe',pending:'En attente de confirmation',demo:'DÉMO',
- jokes:['Nécessité fait loi. Nous faisons le chemin.','Le roi est nu ? Non — le roi est sur le trône.','Tous égaux devant le trône.'],
+ st_flush:"L’eau coule sans arrêt",st_covers:"Pas de couvre-sièges",etq_title:"Les bonnes manières du trône",etq:["Ne monte pas sur la lunette ni sur le couvercle.", "Tire la chasse.", "Vérifie que le bouton est remonté et que l’eau s’arrête.", "Laisse la cuvette propre ; la brosse est ton amie.", "Tout ce qui n’est pas du papier toilette va à la poubelle.", "Lave-toi les mains."],
+ jokes:["Là où même le roi va à pied ? On te montre.",'Nécessité fait loi. Nous faisons le chemin.','Le roi est nu ? Non — le roi est sur le trône.','Tous égaux devant le trône.'],
  no_data_here:"Les données de cette zone ne sont pas encore disponibles.",out_area:"Hors de la zone couverte (EEE et Suisse).",map_label:"Carte",filters_label:"Filtres",locate_label:"Où suis-je ?",
  walk_near:'À deux pas — tiens bon !',walk_mid:'Une marche rapide et tu y es.',walk_far:'Une promenade avec un but.',walk_very:'C’est loin… un taxi, peut-être ?'}
 };
@@ -327,6 +332,8 @@ async function loadLang() {
   try { const r = await fetch(`i18n/${l}.json`); if (!r.ok) return; I18N[l] = await r.json(); applyLang(); renderSoon(); cacheLang(l); } catch {}
 }
 const t = (k, vars = {}) => String((I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? I18N.ro[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
+/* liste (glume, reguli): t() întoarce doar text */
+const tl = k => [(I18N[lang] || {})[k], I18N.en[k], I18N.ro[k]].find(Array.isArray) || [];
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -566,7 +573,7 @@ function colorOf(x) {
   const rep = repOf(x), fresh = rep && rep.t && Date.now() - rep.t < 6 * 3600e3;
   if (x[11] === 'pending') return '#9b8ad6';
   if (fresh && (rep.s === 'closed' || rep.s === 'gone')) return '#ff5a6a';
-  if (fresh && (rep.s === 'dirty' || rep.s === 'paper')) return '#ff8a5c';
+  if (fresh && (rep.s === 'dirty' || rep.s === 'paper' || rep.s === 'flush')) return '#ff8a5c';
   const fee = feeOf(x);
   return fee === 0 ? '#3ddc84' : fee === 1 ? '#ffb020' : '#8a9bb8';
 }
@@ -672,7 +679,7 @@ dim.onclick = closeSheet;
 let touchY = 0;
 sheet.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
 sheet.addEventListener('touchend', e => { if (e.changedTouches[0].clientY - touchY > 90 && shBody.scrollTop <= 0) closeSheet(); }, { passive: true });
-const STATUS_ICON = { ok: '✨', dirty: '🤢', paper: '🧻', queue: '🧍‍♂️🧍‍♀️', closed: '🔒', gone: '👻', paid: '💰', free: '🆓' };
+const STATUS_ICON = { ok: '✨', dirty: '🤢', paper: '🧻', flush: '💧', covers: '🚽', queue: '🧍‍♂️🧍‍♀️', closed: '🔒', gone: '👻', paid: '💰', free: '🆓' };
 function crowns(score) { if (score == null || score < 0) return ''; const n = Math.max(1, Math.round(score / 20)); return '👑'.repeat(n) + '<span style="opacity:.25">' + '👑'.repeat(5 - n) + '</span>'; }
 
 function showSheet(x, fromUrgent = false) {
@@ -710,9 +717,9 @@ function showSheet(x, fromUrgent = false) {
   const apple = `https://maps.apple.com/?daddr=${x[0]},${x[1]}&dirflg=w`;
   const osm = `https://www.openstreetmap.org/${x[2][0] === 'n' ? 'node' : x[2][0] === 'w' ? 'way' : 'relation'}/${x[2].slice(1)}`;
   const geo = `geo:${x[0]},${x[1]}?q=${x[0]},${x[1]}(${encodeURIComponent(x[3] || 'WC')})`;
-  const reps = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'].map(k => `<button data-rep="${k}"><span>${STATUS_ICON[k]}</span>${t('st_' + k)}</button>`).join('');
+  const reps = ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue', 'closed', 'gone'].map(k => `<button data-rep="${k}"><span>${STATUS_ICON[k]}</span>${t('st_' + k)}</button>`).join('');
   const feeReps = `<button data-rep="${fee === 1 ? 'free' : 'paid'}"><span>${fee === 1 ? '🆓' : '💰'}</span>${t(fee === 1 ? 'st_free' : 'st_paid')}</button>`;
-  const jokes = t('jokes'); const joke = Array.isArray(jokes) ? jokes[Math.floor(Math.random() * jokes.length)] : I18N.ro.jokes[0];
+  const jokes = tl('jokes'); const joke = jokes[Math.floor(Math.random() * jokes.length)] || '';
 
   openSheet(`
     <h2 id="shTitle"><span>🚽 ${esc(x[3] || (fromUrgent ? t('near_title') : 'WC'))}</span><button class="x icon" style="width:36px;height:36px;font-size:16px" id="shClose" aria-label="${t('cancel')}">✕</button></h2>
@@ -942,6 +949,7 @@ document.getElementById('btnSettings').onclick = () => {
     <label class="toggle"><span>🔠 ${t('big')}</span><input type="checkbox" id="sBig" ${store.get('big', false) ? 'checked' : ''}></label>
     <label class="toggle"><span>🐢 ${t('motion')}</span><input type="checkbox" id="sMotion" ${html.dataset.motion === 'reduce' ? 'checked' : ''}></label>
     ${installEvt ? `<div class="row"><button class="btn primary" id="sInstall">📲 ${t('install')}</button></div>` : isIOS ? `<p class="sub">📲 ${t('install_ios')}</p>` : ''}
+    <details id="sEtq"><summary><b>👑 ${t('etq_title')}</b></summary><ul>${tl('etq').map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <label class="f" for="sServer">${t('server')}</label><input class="f" id="sServer" placeholder="${t('server_ph')}" value="${esc(store.get('server', ''))}">
     <p class="foot">${t('about')} · v${VERSION} · <a href="https://github.com/chiuta/TRONUL" target="_blank" rel="noopener">GitHub</a> · <a href="../" target="_blank">tronul.fediverse.ro</a></p>
     ${Object.keys(DATA.euSrc).length ? `<p class="foot">Open data (✎ TRONUL: filtered, adapted, deduplicated)<br>${Object.values(DATA.euSrc).map(euCredit).join('<br>')}</p>` : ''}`);

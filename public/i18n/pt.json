@@ -108,7 +108,8 @@
   "O rei vai nu? Não — o rei está no trono.",
   "Um trono a tempo salva a coroa.",
   "Perante o trono somos todos iguais.",
-  "Quem procura, acha. Quem tem pressa carrega em URGÊNCIA."
+  "Quem procura, acha. Quem tem pressa carrega em URGÊNCIA.",
+  "Onde até o rei vai a pé? Nós mostramos."
  ],
  "walk_near": "A dois passos — aguenta!",
  "walk_mid": "Um passo apressado e estás lá.",
@@ -118,5 +119,16 @@
  "out_area": "Fora da área abrangida (EEE e Suíça).",
  "map_label": "Mapa",
  "filters_label": "Filtros",
- "locate_label": "Onde estou?"
+ "locate_label": "Onde estou?",
+ "st_flush": "A água não para de correr",
+ "st_covers": "Sem capas de assento",
+ "etq_title": "Boas maneiras no trono",
+ "etq": [
+  "Não suba para o assento nem para a tampa.",
+  "Puxe o autoclismo.",
+  "Confirme que o botão voltou e a água parou.",
+  "Deixe a sanita limpa; o piaçaba é seu amigo.",
+  "Tudo o que não for papel higiénico vai para o lixo.",
+  "Lave as mãos."
+ ]
 }

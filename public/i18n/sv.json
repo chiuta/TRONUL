@@ -108,7 +108,8 @@
   "Är kungen naken? Nej — kungen sitter på tronen.",
   "En tron i tid räddar kronan.",
   "Inför tronen är vi alla lika.",
-  "Den som söker finner. Den som har bråttom trycker på NÖDLÄGE."
+  "Den som söker finner. Den som har bråttom trycker på NÖDLÄGE.",
+  "Dit även kungen går till fots? Vi visar vägen."
  ],
  "walk_near": "Ett par steg bort — håll ut!",
  "walk_mid": "En rask promenad så är du framme.",
@@ -118,5 +119,16 @@
  "out_area": "Utanför täckningsområdet (EES och Schweiz).",
  "map_label": "Karta",
  "filters_label": "Filter",
- "locate_label": "Var är jag?"
+ "locate_label": "Var är jag?",
+ "st_flush": "Vattnet rinner hela tiden",
+ "st_covers": "Inga sittskydd",
+ "etq_title": "Tronvett",
+ "etq": [
+  "Stå inte på sitsen eller locket.",
+  "Spola.",
+  "Kolla att knappen har åkt upp och att vattnet slutat rinna.",
+  "Lämna stolen ren; borsten är din vän.",
+  "Allt utom toalettpapper ska i papperskorgen.",
+  "Tvätta händerna."
+ ]
 }

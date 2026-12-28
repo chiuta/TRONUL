@@ -108,7 +108,8 @@
   "Er kóngurinn nakinn? Nei — kóngurinn situr í hásætinu.",
   "Hásæti í tæka tíð bjargar krúnunni.",
   "Fyrir hásætinu erum við öll jöfn.",
-  "Sá finnur sem leitar. Sá sem er að flýta sér ýtir á NEYÐ."
+  "Sá finnur sem leitar. Sá sem er að flýta sér ýtir á NEYÐ.",
+  "Þangað sem jafnvel kóngurinn fer gangandi? Við vísum veginn."
  ],
  "walk_near": "Örfá skref — haltu í þér!",
  "walk_mid": "Rösk ganga og þú ert á áfangastað.",
@@ -118,5 +119,16 @@
  "out_area": "Utan þjónustusvæðisins (EES og Sviss).",
  "map_label": "Kort",
  "filters_label": "Síur",
- "locate_label": "Hvar er ég?"
+ "locate_label": "Hvar er ég?",
+ "st_flush": "Vatnið rennur stanslaust",
+ "st_covers": "Engar setuhlífar",
+ "etq_title": "Mannasiðir í hásætinu",
+ "etq": [
+  "Ekki standa uppi á setunni eða lokinu.",
+  "Sturtaðu niður.",
+  "Gættu þess að takkinn hafi farið upp og vatnið hætt að renna.",
+  "Skildu skálina eftir hreina; burstinn er vinur þinn.",
+  "Allt annað en klósettpappír fer í ruslið.",
+  "Þvoðu þér um hendurnar."
+ ]
 }

@@ -108,7 +108,8 @@
   "¿El rey va desnudo? No — el rey está en el trono.",
   "Un trono a tiempo salva la corona.",
   "Ante el trono todos somos iguales.",
-  "Quien busca, halla. Quien tiene prisa, pulsa URGENCIA."
+  "Quien busca, halla. Quien tiene prisa, pulsa URGENCIA.",
+  "¿Donde hasta el rey va a pie? Te lo enseñamos."
  ],
  "walk_near": "A dos pasos — ¡aguanta!",
  "walk_mid": "A paso ligero y llegas.",
@@ -118,5 +119,16 @@
  "out_area": "Fuera de la zona cubierta (EEE y Suiza).",
  "map_label": "Mapa",
  "filters_label": "Filtros",
- "locate_label": "¿Dónde estoy?"
+ "locate_label": "¿Dónde estoy?",
+ "st_flush": "El agua no deja de correr",
+ "st_covers": "Sin cubreasientos",
+ "etq_title": "Modales del trono",
+ "etq": [
+  "No te subas al asiento ni a la tapa.",
+  "Tira de la cadena.",
+  "Comprueba que el botón ha subido y el agua se ha cortado.",
+  "Deja la taza limpia; la escobilla es tu amiga.",
+  "Todo lo que no sea papel higiénico va a la papelera.",
+  "Lávate las manos."
+ ]
 }

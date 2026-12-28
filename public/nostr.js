@@ -10,7 +10,7 @@ const KIND = 4818, TAG = 'tronul-toalete', POW = 12, TTL = 6 * 3600;
 /* ok = funcționează și e curată · dirty = murdară · paper = fără hârtie/săpun · queue = coadă
  * closed = închisă/defectă · gone = nu mai există · paid = acum e cu plată · free = acum e gratuită
  * confirm = confirm o toaletă adăugată · new = toaletă nouă */
-const TYPES = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
+const TYPES = ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
 
 const P = 2n ** 256n - 2n ** 32n - 977n;
 const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;

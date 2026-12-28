@@ -108,7 +108,8 @@
   "Kráľ je nahý? Nie — kráľ sedí na tróne.",
   "Trón načas zachráni korunu.",
   "Pred trónom sme si všetci rovní.",
-  "Kto hľadá, nájde. Kto sa ponáhľa, stlačí SÚRNE."
+  "Kto hľadá, nájde. Kto sa ponáhľa, stlačí SÚRNE.",
+  "Kam aj kráľ chodí pešo? Ukážeme vám."
  ],
  "walk_near": "Na skok odtiaľto — vydrž!",
  "walk_mid": "Svižná chôdza a si tam.",
@@ -118,5 +119,16 @@
  "out_area": "Mimo pokrytej oblasti (EHP a Švajčiarsko).",
  "map_label": "Mapa",
  "filters_label": "Filtre",
- "locate_label": "Kde som?"
+ "locate_label": "Kde som?",
+ "st_flush": "Voda stále tečie",
+ "st_covers": "Chýbajú podložky na dosku",
+ "etq_title": "Trónna etiketa",
+ "etq": [
+  "Nestúpajte na dosku ani na veko.",
+  "Spláchnite.",
+  "Skontrolujte, či sa tlačidlo vrátilo a voda prestala tiecť.",
+  "Nechajte misu čistú; kefa je váš priateľ.",
+  "Čo nie je toaletný papier, patrí do koša.",
+  "Umyte si ruky."
+ ]
 }

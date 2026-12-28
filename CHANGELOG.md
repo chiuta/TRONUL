@@ -2,6 +2,12 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.7.0 — 2026-12-29
+- „Manierele tronului” în Setări, după afișe văzute într-o toaletă.
+- Două rapoarte noi: „Apa curge întruna” și „Fără huse de colac”.
+- Reparat: în fișa toaletei apărea mereu prima glumă în română.
+- O glumă nouă despre locul unde merge și împăratul pe jos.
+
 ## 1.6.1 — 2026-12-29
 - 7 surse oficiale europene (date deschise, cu licență și atribuire): Berlin, Paris, München, Viena, Dortmund, Copenhaga, Haga.
 - URGENȚĂ: nu mai propune puncte aflate la peste 10 km; spune când zona nu are încă date.

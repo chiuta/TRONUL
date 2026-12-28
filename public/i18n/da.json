@@ -108,7 +108,8 @@
   "Er kongen nøgen? Nej — kongen sidder på tronen.",
   "En trone i tide redder kronen.",
   "Foran tronen er vi alle lige.",
-  "Den, der søger, finder. Den, der har travlt, trykker NØDSTILFÆLDE."
+  "Den, der søger, finder. Den, der har travlt, trykker NØDSTILFÆLDE.",
+  "Hvor selv kongen går alene hen? Vi viser vej."
  ],
  "walk_near": "To skridt herfra — hold ud!",
  "walk_mid": "En rask gåtur, så er du der.",
@@ -118,5 +119,16 @@
  "out_area": "Uden for det dækkede område (EØS og Schweiz).",
  "map_label": "Kort",
  "filters_label": "Filtre",
- "locate_label": "Hvor er jeg?"
+ "locate_label": "Hvor er jeg?",
+ "st_flush": "Vandet bliver ved med at løbe",
+ "st_covers": "Ingen sædeovertræk",
+ "etq_title": "Manerer på tronen",
+ "etq": [
+  "Stå ikke på sædet eller låget.",
+  "Skyl ud.",
+  "Tjek, at knappen er oppe igen, og at vandet er stoppet.",
+  "Efterlad kummen ren; børsten er din ven.",
+  "Alt andet end toiletpapir skal i skraldespanden.",
+  "Vask hænder."
+ ]
 }

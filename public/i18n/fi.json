@@ -108,7 +108,8 @@
   "Onko kuningas alasti? Ei — kuningas on valtaistuimellaan.",
   "Ajoissa löydetty valtaistuin pelastaa kruunun.",
   "Valtaistuimen edessä olemme kaikki tasa-arvoisia.",
-  "Joka etsii, se löytää. Jolla on kiire, painaa HÄTÄTILANNE."
+  "Joka etsii, se löytää. Jolla on kiire, painaa HÄTÄTILANNE.",
+  "Minne kuningaskin menee jalan? Me näytämme."
  ],
  "walk_near": "Parin askeleen päässä — pidättele!",
  "walk_mid": "Reipas kävely, ja olet perillä.",
@@ -118,5 +119,16 @@
  "out_area": "Katetun alueen ulkopuolella (ETA ja Sveitsi).",
  "map_label": "Kartta",
  "filters_label": "Suodattimet",
- "locate_label": "Missä olen?"
+ "locate_label": "Missä olen?",
+ "st_flush": "Vesi valuu jatkuvasti",
+ "st_covers": "Istuinsuojia ei ole",
+ "etq_title": "Valtaistuimen käytöstavat",
+ "etq": [
+  "Älä nouse jaloin istuimelle tai kannelle.",
+  "Vedä vessa.",
+  "Tarkista, että painike palautui ja vesi lakkasi valumasta.",
+  "Jätä pytty puhtaaksi; harja on ystäväsi.",
+  "Muu kuin vessapaperi kuuluu roskakoriin.",
+  "Pese kädet."
+ ]
 }

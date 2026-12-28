@@ -13,14 +13,14 @@ export const GONE_MIN = 5, GONE_DAYS = 3, GONE_WINDOW = 30 * 86400_000;
 export function goneReported(log, now = Date.now()) {
   const recent = log.filter(([t]) => now - t < GONE_WINDOW);
   const gone = recent.filter(([, k]) => k === 'gone');
-  const alive = recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'queue'].includes(k)).length;
+  const alive = recent.filter(([, k]) => ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue'].includes(k)).length;
   return gone.length >= GONE_MIN && new Set(gone.map(([t]) => Math.floor(t / 86400_000))).size >= GONE_DAYS && gone.length > alive;
 }
 export const KEEP_DAYS = 90;             // rapoartele mai vechi de 90 de zile se uită
 export const PUBLISHED = 'https://tronul.fediverse.ro/app/reports.json';
 
 /* starea „de acum”: ultimul raport de stare contează cel mai mult; cele din ultimele 6 h sunt „live” */
-const STATUS = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'];
+const STATUS = ['ok', 'dirty', 'paper', 'covers', 'flush', 'queue', 'closed', 'gone'];
 
 export function merge(state, reports, now = Date.now()) {
   state.toilets ||= {}; state.added ||= {}; state.seen ||= {};
@@ -56,7 +56,7 @@ export function cleanScore(log, now = Date.now()) {
   for (const [t, k] of log) {
     const w = Math.pow(0.5, (now - t) / (14 * 86400_000));
     if (k === 'ok' || k === 'free' || k === 'paid') good += w * (k === 'ok' ? 1 : 0.2);
-    else if (k === 'dirty' || k === 'paper') bad += w;
+    else if (k === 'dirty' || k === 'paper' || k === 'flush') bad += w;
     else if (k === 'closed' || k === 'queue') bad += w * 0.5;
     else if (k === 'gone') bad += w * 2;
   }

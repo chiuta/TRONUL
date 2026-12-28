@@ -108,7 +108,8 @@
   "Je li kralj gol? Ne — kralj je na prijestolju.",
   "Prijestolje na vrijeme čuva krunu.",
   "Pred prijestoljem smo svi jednaki.",
-  "Tko traži, nađe. Kome se žuri, pritisne HITNO."
+  "Tko traži, nađe. Kome se žuri, pritisne HITNO.",
+  "Kamo i car ide pješice? Pokazat ćemo vam."
  ],
  "walk_near": "Dva koraka — izdrži!",
  "walk_mid": "Živahnim korakom i eto te.",
@@ -118,5 +119,16 @@
  "out_area": "Izvan pokrivenog područja (EGP i Švicarska).",
  "map_label": "Karta",
  "filters_label": "Filtri",
- "locate_label": "Gdje sam?"
+ "locate_label": "Gdje sam?",
+ "st_flush": "Voda stalno teče",
+ "st_covers": "Nema navlaka za dasku",
+ "etq_title": "Bonton prijestolja",
+ "etq": [
+  "Ne penjite se na dasku ni na poklopac.",
+  "Pustite vodu.",
+  "Provjerite je li se tipka vratila i voda stala.",
+  "Ostavite školjku čistom; četka vam pomaže.",
+  "Sve što nije toaletni papir ide u koš.",
+  "Operite ruke."
+ ]
 }

@@ -108,7 +108,8 @@
   "Er kongen naken? Nei — kongen sitter på tronen.",
   "En trone i tide redder kronen.",
   "Foran tronen er vi alle like.",
-  "Den som leter, finner. Den som har det travelt, trykker KRISE."
+  "Den som leter, finner. Den som har det travelt, trykker KRISE.",
+  "Dit selv kongen går til fots? Vi viser vei."
  ],
  "walk_near": "To skritt unna — hold ut!",
  "walk_mid": "En rask spasertur, så er du der.",
@@ -118,5 +119,16 @@
  "out_area": "Utenfor dekningsområdet (EØS og Sveits).",
  "map_label": "Kart",
  "filters_label": "Filtre",
- "locate_label": "Hvor er jeg?"
+ "locate_label": "Hvor er jeg?",
+ "st_flush": "Vannet renner hele tiden",
+ "st_covers": "Ingen setetrekk",
+ "etq_title": "Tronskikk",
+ "etq": [
+  "Ikke stå på setet eller lokket.",
+  "Skyll ned.",
+  "Sjekk at knappen har spratt opp og at vannet har stoppet.",
+  "Etterlat skålen ren; børsten er din venn.",
+  "Alt annet enn toalettpapir går i søpla.",
+  "Vask hendene."
+ ]
 }

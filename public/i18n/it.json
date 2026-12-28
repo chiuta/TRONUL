@@ -108,7 +108,8 @@
   "Il re è nudo? No — il re è sul trono.",
   "Un trono in tempo salva la corona.",
   "Davanti al trono siamo tutti uguali.",
-  "Chi cerca trova. Chi ha fretta preme EMERGENZA."
+  "Chi cerca trova. Chi ha fretta preme EMERGENZA.",
+  "Dove anche il re va a piedi? Te lo mostriamo noi."
  ],
  "walk_near": "A due passi — tieni duro!",
  "walk_mid": "Passo svelto e ci sei.",
@@ -118,5 +119,16 @@
  "out_area": "Fuori dalla zona coperta (SEE e Svizzera).",
  "map_label": "Mappa",
  "filters_label": "Filtri",
- "locate_label": "Dove sono?"
+ "locate_label": "Dove sono?",
+ "st_flush": "L’acqua scorre di continuo",
+ "st_covers": "Mancano i copriwater",
+ "etq_title": "Galateo del trono",
+ "etq": [
+  "Non salire con i piedi sulla tavoletta o sul coperchio.",
+  "Tira lo sciacquone.",
+  "Controlla che il pulsante sia risalito e l’acqua si sia fermata.",
+  "Lascia il water pulito; lo scopino è tuo amico.",
+  "Tutto ciò che non è carta igienica va nel cestino.",
+  "Lavati le mani."
+ ]
 }

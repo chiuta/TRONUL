@@ -108,7 +108,8 @@
   "Król jest nagi? Nie — król siedzi na tronie.",
   "Tron w porę ratuje koronę.",
   "Wobec tronu wszyscy są równi.",
-  "Kto szuka, ten znajdzie. Kto się spieszy, naciska NAGŁĄ POTRZEBĘ."
+  "Kto szuka, ten znajdzie. Kto się spieszy, naciska NAGŁĄ POTRZEBĘ.",
+  "Tam, gdzie król chodzi piechotą? Pokażemy ci drogę."
  ],
  "walk_near": "Dwa kroki stąd — trzymaj się!",
  "walk_mid": "Żwawy marsz i jesteś.",
@@ -118,5 +119,16 @@
  "out_area": "Poza obsługiwanym obszarem (EOG i Szwajcaria).",
  "map_label": "Mapa",
  "filters_label": "Filtry",
- "locate_label": "Gdzie jestem?"
+ "locate_label": "Gdzie jestem?",
+ "st_flush": "Woda ciągle leci",
+ "st_covers": "Brak nakładek na deskę",
+ "etq_title": "Maniery na tronie",
+ "etq": [
+  "Nie wchodź nogami na deskę ani klapę.",
+  "Spuść wodę.",
+  "Sprawdź, czy przycisk wrócił i woda przestała lecieć.",
+  "Zostaw czystą muszlę; szczotka to twój przyjaciel.",
+  "Wszystko poza papierem toaletowym wyrzuć do kosza.",
+  "Umyj ręce."
+ ]
 }
