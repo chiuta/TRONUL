@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'  # zilnic: toaletele din OpenStreetMap, pe județe
+    - cron: '29 * * * *'  # orar: rapoartele de pe releele Nostr → reports.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
+jobs:
+  test:
+    name: Teste (Node 24, Ubuntu 26.04)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Versiuni
+        run: node --version && npm --version
+      - name: Verificare sintaxă
+        run: |
+          node --check server/server.js
+          node --check public/nostr.js
+          node --check tools/fetch-osm.mjs
+          node --check tools/aggregate.mjs
+      - name: Teste unitare
+        run: npm test
+
+  smoke:
+    name: Test de fum (server în mod demo)
+    runs-on: ubuntu-26.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pornire server (TRONUL_DEMO=1)
+        run: |
+          TRONUL_DEMO=1 PORT=8787 nohup node server/server.js > server.log 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/health >/dev/null 2>&1 && break; sleep 0.5; done
+          curl -fsS http://127.0.0.1:8787/health
+      - name: Verificări API
+        run: |
+          curl -fsS http://127.0.0.1:8787/api/version | tee version.json
+          node -e 'const v=require("./version.json"),p=require("./package.json"); if(v.app!=="TRONUL"||v.version!==p.version||v.demo!==true){console.error(v);process.exit(1)}'
+          curl -fsS "http://127.0.0.1:8787/api/toilets?bbox=44.40,26.05,44.48,26.15" | tee toilets.json
+          node -e 'const t=require("./toilets.json"); if(!Array.isArray(t.toilets)||!t.toilets.length){process.exit(1)}; console.log("toalete:",t.toilets.length)'
+          curl -fsS -X POST http://127.0.0.1:8787/api/report -H 'Content-Type: application/json' -d '{"id":"demo0","type":"ok","device":"ci"}' | tee report.json
+          node -e 'const r=require("./report.json"); if(!r.ok||r.toilet.s!=="ok"){process.exit(1)}'
+          timeout 5 curl -sN http://127.0.0.1:8787/api/stream | head -n 3 | tee stream.txt || true
+          grep -q '"ev":"hello"' stream.txt
+          curl -fsS -o /dev/null -w '%{http_code} %{content_type}\n' http://127.0.0.1:8787/ | tee root.txt
+          grep -q '^200 text/html' root.txt
+      - name: Oprire server
+        if: always()
+        run: |
+          [ -f server.pid ] && kill "$(cat server.pid)" 2>/dev/null || true
+          echo "--- server.log ---"; cat server.log || true
+
+  docker:
+    name: Build imagine Docker
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tronul:ci .
+      - run: |
+          docker run -d --rm --name tronul-ci -e TRONUL_DEMO=1 -p 8787:8787 tronul:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/health >/dev/null 2>&1 && break; sleep 0.5; done
+          curl -fsS http://127.0.0.1:8787/health
+          docker stop tronul-ci
+
+  pages:
+    name: Publicare pe GitHub Pages (site + app + date OSM + rapoarte)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    needs: [test, smoke]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Pregătire site (site/ în rădăcină, public/ sub /app/)
+        run: |
+          rm -rf _pages && mkdir -p _pages/app
+          cp -r site/. _pages/ && cp -r public/. _pages/app/
+          cp README*.md LICENSE NOTICE CHANGELOG.md _pages/ 2>/dev/null || true
+          cp -r docs _pages/docs 2>/dev/null || true
+          node -e '
+            const pkg = require("./package.json");
+            require("fs").writeFileSync("_pages/version.json", JSON.stringify({
+              app: "TRONUL", version: pkg.version, updatedAt: new Date().toISOString(), url: "https://tronul.fediverse.ro/app/"
+            }, null, 2));
+          '
+          sed -i "s/Alexandru-Ionuț Chiuță (Alexio)/Alexio/g" _pages/LICENSE _pages/NOTICE
+          touch _pages/.nojekyll
+
+      - name: Starea memoriei colective (cache între rulări)
+        uses: actions/cache@v4
+        with:
+          path: .tronul-state
+          key: tronul-state-${{ github.run_id }}
+          restore-keys: tronul-state-
+
+      - name: Toalete din OpenStreetMap (pe județe, treptat)
+        env:
+          TRONUL_BUDGET_MIN: '14'
+        run: |
+          node tools/fetch-osm.mjs .tronul-state/osm || echo "::warning::Fără date noi din OpenStreetMap."
+          mkdir -p _pages/app/osm && cp .tronul-state/osm/*.json _pages/app/osm/ 2>/dev/null || true
+          node -e 'try{const i=require("./_pages/app/osm/index.json");console.log("județe:",Object.keys(i.files).length,"toalete:",i.total)}catch{console.log("fără index")}'
+
+      - name: Rapoarte de pe releele Nostr → reports.json
+        run: node tools/aggregate.mjs .tronul-state/state.json _pages/app/reports.json || echo "::warning::Agregarea rapoartelor a eșuat."
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages
+      - id: deployment
+        uses: actions/deploy-pages@v4

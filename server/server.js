@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/* TRONUL — server opțional, fără dependențe (Node ≥ 24). Apache-2.0 — Alexio.
+ * Servește aplicația (public/), adună rapoarte anonime despre starea toaletelor, le împinge live prin SSE
+ * și ține un istoric pe toaletă. Nu e obligatoriu: aplicația merge și fără server (date statice + relee Nostr).
+ *
+ * Variabile de mediu: PORT (8787) · HOST (0.0.0.0) · TRONUL_DATA (data/tronul-data.json) · TRONUL_PUBLIC (public)
+ *                     TRONUL_DEMO=1 (toalete fictive, marcate DEMO, în jurul Pieței Universității) · TRONUL_ORIGIN (CORS) */
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const pkg = require('../package.json');
+const PORT = Number(process.env.PORT) || 8787, HOST = process.env.HOST || '0.0.0.0';
+const PUBLIC = path.resolve(process.env.TRONUL_PUBLIC || path.join(__dirname, '..', 'public'));
+const DATA = path.resolve(process.env.TRONUL_DATA || path.join(__dirname, '..', 'data', 'tronul-data.json'));
+const DEMO = process.env.TRONUL_DEMO === '1';
+const ORIGIN = process.env.TRONUL_ORIGIN || '*';
+const TYPES = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone', 'paid', 'free', 'confirm', 'new'];
+const STATUS = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'];
+const LIVE_MS = 6 * 3600_000, KEEP_MS = 90 * 86400_000, RATE = 20;
+
+/* ---------- stare ---------- */
+let state = { toilets: {}, added: {}, savedAt: 0 };
+try { state = Object.assign(state, JSON.parse(fs.readFileSync(DATA, 'utf8'))); } catch {}
+let dirty = false;
+function save() {
+  if (!dirty) return; dirty = false;
+  try {
+    fs.mkdirSync(path.dirname(DATA), { recursive: true });
+    const tmp = DATA + '.tmp'; state.savedAt = Date.now();
+    fs.writeFileSync(tmp, JSON.stringify(state)); fs.renameSync(tmp, DATA);
+  } catch (e) { console.error('salvare eșuată:', e.message); }
+}
+setInterval(save, 15_000).unref();
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { save(); process.exit(0); });
+
+const hashDevice = d => crypto.createHash('sha256').update(String(d || '')).digest('hex').slice(0, 16);
+const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
+const inRomania = (la, lo) => la >= 43.5 && la <= 48.4 && lo >= 20.2 && lo <= 29.8;
+const clean = (s, n = 40) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+function cleanScore(log, now = Date.now()) {
+  let good = 0, bad = 0;
+  for (const [t, k] of log) {
+    const w = Math.pow(0.5, (now - t) / (14 * 86400_000));
+    if (k === 'ok') good += w; else if (k === 'free' || k === 'paid') good += w * .2;
+    else if (k === 'dirty' || k === 'paper') bad += w; else if (k === 'closed' || k === 'queue') bad += w * .5; else if (k === 'gone') bad += 2 * w;
+  }
+  return good + bad < .3 ? -1 : Math.round(100 * (good + .5) / (good + bad + 1));
+}
+function view(id, now = Date.now()) {
+  const c = state.toilets[id]; if (!c) return null;
+  const log = c.log.filter(([t]) => now - t < KEEP_MS);
+  const last = [...log].reverse().find(([, k]) => STATUS.includes(k));
+  const fee = [...log].reverse().find(([, k]) => k === 'free' || k === 'paid');
+  const n = {}; for (const [, k] of log) n[k] = (n[k] || 0) + 1;
+  const o = { id, n, total: log.length, score: cleanScore(log, now) };
+  if (last) { o.s = last[1]; o.t = last[0]; o.live = now - last[0] < LIVE_MS; }
+  if (fee) o.fee = fee[1] === 'paid' ? 1 : 0;
+  if ((n.gone || 0) >= 3 && n.gone > (n.ok || 0) + (n.dirty || 0) + (n.paper || 0) + (n.queue || 0)) o.gone = true;
+  return o;
+}
+function addedList() {
+  // pe server avem dispozitive distincte (hash), deci 2 dispozitive ajung; pe relee (aggregate.mjs) cerem 2 ore diferite
+  return Object.entries(state.added).filter(([, a]) => a.devs.length >= 2)
+    .map(([id, a]) => [a.lat, a.lon, id, a.name || '', a.fee, -1, 0, '', '', '', a.votes.length]);
+}
+function report(body, dev) {
+  const type = body.type; if (!TYPES.includes(type)) throw new Error('tip necunoscut');
+  const now = Date.now();
+  if (type === 'new') {
+    const la = Number(body.lat), lo = Number(body.lon);
+    if (!Number.isFinite(la) || !Number.isFinite(lo) || !inRomania(la, lo)) throw new Error('coordonate invalide');
+    const id = newId(la, lo);
+    const a = state.added[id] ||= { lat: +la.toFixed(5), lon: +lo.toFixed(5), fee: body.fee ? 1 : 0, name: clean(body.name), votes: [], devs: [] };
+    if (!a.devs.includes(dev)) { a.devs.push(dev); a.votes.push(now); }
+    if (!a.name && body.name) a.name = clean(body.name);
+    dirty = true; return { ok: true, id, votes: a.votes.length, visible: addedList().some(x => x[2] === id) };
+  }
+  const id = String(body.id || '');
+  if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^demo\d+$/.test(id)) throw new Error('id invalid');
+  if (type === 'confirm') {
+    const a = state.added[id]; if (!a) throw new Error('nimic de confirmat');
+    if (!a.devs.includes(dev)) { a.devs.push(dev); a.votes.push(now); dirty = true; }
+    return { ok: true, id, votes: a.votes.length };
+  }
+  const c = state.toilets[id] ||= { log: [], last: {} };
+  if (now - (c.last[dev] || 0) < 60_000) throw new Error('prea repede — un raport pe minut pentru același loc');
+  c.last[dev] = now; for (const [d, t] of Object.entries(c.last)) if (now - t > 86400_000) delete c.last[d];
+  c.log.push([now, type]); if (c.log.length > 500) c.log.splice(0, c.log.length - 500);
+  dirty = true;
+  const v = view(id, now); broadcast({ ev: 'report', toilet: v });
+  return { ok: true, toilet: v };
+}
+
+/* ---------- date statice (OSM pe județe + demo) ---------- */
+const osmCache = new Map();
+function osm(c) {
+  if (osmCache.has(c)) return osmCache.get(c);
+  let d = null; try { d = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'osm', c + '.json'), 'utf8')).p; } catch {}
+  osmCache.set(c, d || []); return d || [];
+}
+let demo = [];
+if (DEMO) {
+  const names = ['Toaletă · Piața Universității', 'Toaletă · Parcul Cișmigiu', 'Toaletă · Pasaj Universitate', 'WC public · Bd. Magheru', 'Toaletă · Grădina Icoanei', 'Toaletă · Piața Romană'];
+  demo = names.map((n, i) => [44.4361 + (Math.sin(i * 1.7) * .006), 26.1027 + (Math.cos(i * 1.3) * .008), 'demo' + i, n + ' (DEMO)', i % 3 === 0 ? 1 : 0, i % 2, i % 2 ? 1 : 0, i % 3 === 1 ? '24/7' : 'Mo-Su 07:00-22:00', i % 3 === 0 ? '2 RON' : '', 'DEMO']);
+  console.log('mod DEMO: 6 toalete fictive în centrul Bucureștiului');
+}
+function inBbox(bbox) {
+  const [s, w, n, e] = bbox; let out = [...demo];
+  let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'osm', 'index.json'), 'utf8')).files || {}; } catch {}
+  for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) out.push(...osm(c));
+  out.push(...addedList());
+  return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 3000);
+}
+
+/* ---------- SSE ---------- */
+const clients = new Set();
+function broadcast(msg) { const s = `data: ${JSON.stringify(msg)}\n\n`; for (const r of clients) r.write(s); }
+setInterval(() => { for (const r of clients) r.write(': ping\n\n'); }, 25_000).unref();
+
+/* ---------- HTTP ---------- */
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.ico': 'image/x-icon', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+const rate = new Map();
+function limited(ip) {
+  const now = Date.now(), r = rate.get(ip) || { t: now, n: 0 };
+  if (now - r.t > 60_000) { r.t = now; r.n = 0; }
+  r.n++; rate.set(ip, r); return r.n > RATE;
+}
+setInterval(() => { const now = Date.now(); for (const [ip, r] of rate) if (now - r.t > 120_000) rate.delete(ip); }, 60_000).unref();
+const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': ORIGIN, 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+function readBody(req) {
+  return new Promise((ok, no) => { let b = ''; req.on('data', d => { b += d; if (b.length > 4096) { no(new Error('prea mare')); req.destroy(); } }); req.on('end', () => { try { ok(b ? JSON.parse(b) : {}); } catch { no(new Error('JSON invalid')); } }); req.on('error', no); });
+}
+function serveStatic(req, res, p) {
+  let file = path.normalize(path.join(PUBLIC, decodeURIComponent(p)));
+  if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404 — aici nu e niciun tron.'); }
+    const ext = path.extname(file);
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    res.end(buf);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x'), p = url.pathname;
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }); return res.end(); }
+  try {
+    if (p === '/health') return json(res, 200, { ok: true, uptime: process.uptime(), toilets: Object.keys(state.toilets).length, clients: clients.size });
+    if (p === '/api/version') return json(res, 200, { app: 'TRONUL', version: pkg.version, demo: DEMO, node: process.version });
+    if (p === '/api/toilets' && req.method === 'GET') {
+      const bbox = (url.searchParams.get('bbox') || '').split(',').map(Number);
+      if (bbox.length !== 4 || bbox.some(x => !Number.isFinite(x))) return json(res, 400, { error: 'bbox=sud,vest,nord,est' });
+      const list = inBbox(bbox), reports = {};
+      for (const t of list) { const v = view(t[2]); if (v) reports[t[2]] = v; }
+      return json(res, 200, { toilets: list, reports, source: '© OpenStreetMap contributors (ODbL) + rapoarte TRONUL' });
+    }
+    if (p.startsWith('/api/status/') && req.method === 'GET') {
+      const v = view(p.slice(12)); return v ? json(res, 200, v) : json(res, 404, { error: 'fără rapoarte' });
+    }
+    if (p === '/api/report' && req.method === 'POST') {
+      if (limited(ip)) return json(res, 429, { error: 'prea multe rapoarte — respiră, revino într-un minut' });
+      const body = await readBody(req);
+      return json(res, 200, report(body, hashDevice(body.device || ip)));
+    }
+    if (p === '/api/stream') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'Access-Control-Allow-Origin': ORIGIN, 'X-Accel-Buffering': 'no' });
+      res.write(`data: ${JSON.stringify({ ev: 'hello', app: 'TRONUL', version: pkg.version })}\n\n`);
+      clients.add(res); req.on('close', () => clients.delete(res)); return;
+    }
+    if (p.startsWith('/api/')) return json(res, 404, { error: 'necunoscut' });
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    return serveStatic(req, res, p);
+  } catch (e) { return json(res, 400, { error: e.message }); }
+});
+server.listen(PORT, HOST, () => console.log(`TRONUL ${pkg.version} 🚽👑 ascultă pe http://${HOST}:${PORT}${DEMO ? ' (DEMO)' : ''}`));
+module.exports = { server, report, view, cleanScore, inBbox };

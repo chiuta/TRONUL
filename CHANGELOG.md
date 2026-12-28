@@ -1,0 +1,24 @@
+# Changelog — TRONUL
+
+Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
+
+## [1.0.0] — 2026-12-28
+
+### Adăugat
+- **Aplicația PWA single-file** (`public/index.html`): hartă Leaflet cu randare pe canvas, filtre (gratuit, cu plată,
+  deschis acum, accesibil, masă de înfășat, doar publice, non-stop), buton **URGENȚĂ** (cel mai apropiat tron deschis,
+  distanță, minute pe jos, linie pe hartă), fișă cu navigare (Google Maps, Waze, Apple Maps, `geo:`, link OSM),
+  rapoarte de stare (7 tipuri) cu scor de curățenie în coroane, „Adaugă un tron” cu confirmare de către a doua persoană,
+  căutare după localitate, 5 limbi (RO, EN, HU, DE, FR), panou de accesibilitate (temă, contrast, text mare, fără
+  animații), instalare PWA, scurtătură `?urgent=1`, partajare `?t=<id>`, actualizare automată, offline (service worker).
+- **Rapoarte fără server** prin relee publice Nostr (`public/nostr.js`): cheie nouă per raport, dovadă de lucru 12 biți,
+  expirare 6 h, validare strictă (doar România).
+- **Date OpenStreetMap pe județe** (`tools/fetch-osm.mjs`): `amenity=toilets` + locuri cu `toilets=yes`, taxă, preț,
+  scaun rulant, program, masă de înfășat, operator; nume după strada cea mai apropiată; lista localităților.
+- **Memoria colectivă** (`tools/aggregate.mjs`): rapoartele de pe relee → `reports.json` (ultima stare, scor, toalete
+  adăugate confirmate), cu stare păstrată în cache-ul GitHub Actions.
+- **Server opțional** Node ≥ 24 fără dependențe (`server/server.js`): `/api/toilets`, `/api/report`, `/api/status/:id`,
+  SSE `/api/stream`, anti-duplicat, rate-limit, mod demo, persistență atomică.
+- **Pagina de prezentare** (`site/index.html`) cu telefon animat, statistici live, RO/EN, linkuri directe spre orașe.
+- CI (teste, test de fum, Docker), publicare GitHub Pages cu date OSM zilnice și rapoarte orare; Dockerfile,
+  docker-compose, systemd, nginx, note YunoHost; README în română și engleză; `docs/API.md`.

@@ -1,0 +1,23 @@
+{
+  "name": "TRONUL — unde e cea mai apropiată toaletă?",
+  "short_name": "TRONUL",
+  "description": "Harta toaletelor publice din România — gratuite și cu plată, accesibile, deschise acum. Fără conturi, fără urmărire.",
+  "lang": "ro",
+  "id": "./tronul",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a0f33",
+  "theme_color": "#2a1452",
+  "categories": ["navigation", "travel", "utilities", "health"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Urgență — cel mai apropiat tron", "short_name": "Urgență", "url": "./?urgent=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

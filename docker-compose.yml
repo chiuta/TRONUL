@@ -1,0 +1,25 @@
+# TRONUL — docker compose
+#   docker compose up -d             # server normal, date persistente în volumul tronul-data
+#   TRONUL_DEMO=1 docker compose up  # cu toalete fictive
+# În producție pune în față un reverse proxy cu buffering dezactivat pentru /api/stream (SSE) — vezi deploy/nginx.conf.
+services:
+  tronul:
+    build: .
+    image: tronul:latest
+    container_name: tronul
+    restart: unless-stopped
+    ports: ["8787:8787"]
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      TRONUL_DATA: /app/data/tronul-data.json
+      TRONUL_DEMO: "${TRONUL_DEMO:-0}"
+    volumes: [tronul-data:/app/data]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 10s
+volumes:
+  tronul-data:

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRONUL — unde e cea mai apropiată toaletă?</title>
+<meta name="description" content="TRONUL: harta toaletelor publice din România — gratuite și cu plată, accesibile, deschise acum. Fără conturi, fără urmărire. Fiecare are dreptul la un tron.">
+<meta name="theme-color" content="#2a1452">
+<meta name="application-name" content="TRONUL">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TRONUL">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="TRONUL — unde e cea mai apropiată toaletă?">
+<meta property="og:description" content="Harta toaletelor publice din România, gratuite și cu plată. Fiecare are dreptul la un tron.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+:root{
+  --bg:#1a0f33;--bg2:#241547;--panel:#2a1452;--panel2:#341b63;--line:#4a2d85;--text:#f4efff;--muted:#b9a9dc;
+  --gold:#f5c542;--gold2:#ffd96b;--free:#3ddc84;--paid:#ffb020;--unk:#8a9bb8;--bad:#ff5a6a;--ok:#3ddc84;--warn:#ffb020;
+  --shadow:0 10px 30px rgba(0,0,0,.45);--r:18px;--fs:16px;
+}
+html[data-theme=light]{--bg:#f6f1ff;--bg2:#ece4ff;--panel:#ffffff;--panel2:#f1eaff;--line:#d7c9f7;--text:#1b1033;--muted:#5d4d86;--shadow:0 10px 30px rgba(60,30,120,.18)}
+html[data-contrast=high]{--bg:#000;--bg2:#000;--panel:#000;--panel2:#111;--line:#fff;--text:#fff;--muted:#ffe;--gold:#ff0;--free:#0f0;--paid:#fa0;--bad:#f44}
+html[data-motion=reduce] *{animation:none!important;transition:none!important}
+html[data-big=1]{--fs:19px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--gold2)}
+#map{position:fixed;inset:0;background:var(--bg2)}
+html[data-theme=dark] .leaflet-layer{filter:brightness(.72) contrast(1.05) saturate(.75) hue-rotate(195deg) invert(.92)}
+html[data-contrast=high] .leaflet-layer{filter:grayscale(1) contrast(1.4) brightness(.6)}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{background:rgba(26,15,51,.75)!important;color:var(--muted)!important;font-size:11px}
+.leaflet-control-attribution a{color:var(--gold2)!important}
+.leaflet-bar a{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+
+/* bara de sus */
+#top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 10px 8px;display:flex;gap:8px;align-items:center;z-index:1000;pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;background:var(--panel);padding:8px 12px;border-radius:999px;box-shadow:var(--shadow);border:1px solid var(--line);font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.brand .crown{font-size:1.25em;line-height:1}
+.brand b{color:var(--gold)}
+#search{flex:1;min-width:0;position:relative}
+#q{width:100%;padding:11px 40px 11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);box-shadow:var(--shadow);outline:none}
+#q:focus{border-color:var(--gold)}
+#q::placeholder{color:var(--muted)}
+#sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:40vh;overflow:auto;display:none}
+#sugg button{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+#sugg button:last-child{border:0}
+#sugg small{color:var(--muted);margin-left:6px}
+.icon{width:44px;height:44px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:20px;flex:none}
+.icon:active{transform:scale(.95)}
+
+/* filtre */
+#filters{position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:6px;padding:0 10px;overflow-x:auto;scrollbar-width:none;z-index:999}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);box-shadow:var(--shadow);font-weight:600;font-size:.9em}
+.chip[aria-pressed=true]{background:var(--gold);color:#1b1033;border-color:var(--gold)}
+.chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* dreapta */
+#side{position:fixed;right:10px;bottom:calc(140px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:999}
+
+/* jos */
+#bottom{position:fixed;left:0;right:0;bottom:0;padding:0 10px calc(12px + env(safe-area-inset-bottom));z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#stats{align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.82em;color:var(--muted);box-shadow:var(--shadow);max-width:95%;text-align:center}
+#urgent{width:100%;padding:16px 18px;border-radius:var(--r);background:linear-gradient(135deg,#ff3b5c,#ff7a3d);color:#fff;font-weight:900;font-size:1.15em;letter-spacing:.03em;box-shadow:0 12px 30px rgba(255,59,92,.45);display:flex;align-items:center;justify-content:center;gap:12px;text-transform:uppercase}
+#urgent:active{transform:scale(.985)}
+#urgent small{display:block;font-weight:500;font-size:.72em;text-transform:none;letter-spacing:0;opacity:.95}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,92,.6)}100%{box-shadow:0 0 0 22px rgba(255,59,92,0)}}
+#urgent.pulse{animation:pulse 1.2s ease-out infinite}
+
+/* foaia de detalii */
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;background:var(--panel);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);border-top:1px solid var(--line);z-index:1100;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.sheet.open{transform:none}
+.sheet .grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 4px;flex:none}
+.sheet .body{overflow:auto;padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:6px 0 2px;font-size:1.25em;line-height:1.25;display:flex;gap:8px;align-items:flex-start}
+.sheet h2 .x{margin-left:auto;flex:none}
+.sub{color:var(--muted);font-size:.9em}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.badge{padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:.85em;font-weight:600}
+.badge.free{background:rgba(61,220,132,.16);border-color:var(--free);color:var(--free)}
+.badge.paid{background:rgba(255,176,32,.16);border-color:var(--paid);color:var(--paid)}
+.badge.bad{background:rgba(255,90,106,.16);border-color:var(--bad);color:var(--bad)}
+.badge.ok{background:rgba(61,220,132,.16);border-color:var(--ok);color:var(--ok)}
+.badge.warn{background:rgba(255,176,32,.16);border-color:var(--warn);color:var(--warn)}
+.status{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+.status .big{font-size:1.7em;line-height:1}
+.crowns{letter-spacing:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+a.btn{text-decoration:none}
+.btn{flex:1;min-width:120px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--gold);color:#1b1033;border-color:var(--gold)}
+.btn.small{flex:none;min-width:0;padding:9px 12px;font-size:.9em}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.rep{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.rep button{padding:12px 6px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:.9em;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rep button span{font-size:1.5em;line-height:1}
+.rep button:active{transform:scale(.97)}
+.rep button.sent{border-color:var(--gold);background:rgba(245,197,66,.18)}
+h3{font-size:.95em;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.08em}
+.joke{color:var(--muted);font-style:italic;font-size:.9em;margin-top:14px;text-align:center}
+.foot{color:var(--muted);font-size:.78em;margin-top:10px}
+label.f{display:block;margin:10px 0 4px;color:var(--muted);font-size:.9em}
+input.f,select.f{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;padding:11px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1b1033}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.toggle input{width:22px;height:22px;accent-color:var(--gold)}
+#toast{position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);background:var(--panel);color:var(--text);border:1px solid var(--gold);padding:12px 16px;border-radius:14px;box-shadow:var(--shadow);z-index:1200;opacity:0;transition:all .25s;max-width:92%;text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{text-decoration:underline;color:var(--gold);margin-left:8px}
+#crosshair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:46px;z-index:900;display:none;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+body.picking #crosshair{display:block}
+#pickbar{position:fixed;left:10px;right:10px;top:calc(110px + env(safe-area-inset-top));background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);z-index:1001;display:none;text-align:center}
+body.picking #pickbar{display:block}
+body.picking #filters,body.picking #bottom,body.picking #side{display:none}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1050;display:none}
+.dim.show{display:block}
+.me{width:18px;height:18px;border-radius:50%;background:#4aa3ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(74,163,255,.35)}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.target{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);animation:ring 1.3s ease-out infinite}
+.sr{position:absolute;left:-9999px}
+#welcome{display:none;position:fixed;inset:0;z-index:1300;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 22px 40px;text-align:center}
+#welcome.show{display:block}
+#welcome .logo{font-size:84px;line-height:1;margin:18px 0 6px}
+#welcome h1{margin:0;font-size:2.4em;letter-spacing:.08em;color:var(--gold)}
+#welcome p{max-width:560px;margin:10px auto;color:var(--muted)}
+#welcome .btn{max-width:360px;margin:18px auto 0;flex:none;width:100%}
+.lang{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.lang button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-weight:700;color:var(--muted)}
+.lang button[aria-pressed=true]{background:var(--gold);color:#1b1033;border-color:var(--gold)}
+@media (min-width:800px){.sheet{left:auto;right:16px;bottom:16px;width:440px;border-radius:24px;max-height:84vh}#bottom{left:auto;right:16px;width:440px}#side{right:470px;bottom:30px}#stats{align-self:flex-end}}
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Hartă"></div>
+<div id="crosshair" aria-hidden="true">🚽</div>
+<div id="pickbar"><div data-i="pick_hint"></div><div class="row" style="margin:8px 0 0"><button class="btn small" id="pickHere" data-i="pick_here"></button><button class="btn small" id="pickMe" data-i="pick_me"></button><button class="btn small" id="pickCancel" data-i="cancel"></button></div></div>
+
+<header id="top">
+  <div class="brand" title="TRONUL"><span class="crown">👑</span><span>TRO<b>N</b>UL</span></div>
+  <div id="search"><label class="sr" for="q" data-i="search"></label><input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"><div id="sugg" role="listbox"></div></div>
+  <button class="icon" id="btnSettings" aria-label="Setări" title="Setări">⚙️</button>
+</header>
+
+<nav id="filters" aria-label="Filtre">
+  <button class="chip" data-f="free" aria-pressed="false"><span class="dot" style="background:var(--free)"></span><span data-i="f_free"></span></button>
+  <button class="chip" data-f="paid" aria-pressed="false"><span class="dot" style="background:var(--paid)"></span><span data-i="f_paid"></span></button>
+  <button class="chip" data-f="open" aria-pressed="false">🕒 <span data-i="f_open"></span></button>
+  <button class="chip" data-f="wc" aria-pressed="false">♿ <span data-i="f_wc"></span></button>
+  <button class="chip" data-f="baby" aria-pressed="false">👶 <span data-i="f_baby"></span></button>
+  <button class="chip" data-f="public" aria-pressed="false">🏛️ <span data-i="f_public"></span></button>
+  <button class="chip" data-f="allday" aria-pressed="false">🌙 <span data-i="f_allday"></span></button>
+</nav>
+
+<div id="side">
+  <button class="icon" id="btnAdd" aria-label="Adaugă" title="Adaugă un tron">➕</button>
+  <button class="icon" id="btnLocate" aria-label="Localizare" title="Unde sunt?">📍</button>
+</div>
+
+<div id="bottom">
+  <div id="stats" aria-live="polite">…</div>
+  <button id="urgent" class="pulse"><span style="font-size:1.6em">🚨</span><span><span data-i="urgent"></span><small data-i="urgent_sub"></small></span></button>
+</div>
+
+<div class="dim" id="dim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shTitle"><div class="grip"></div><div class="body" id="shBody"></div></section>
+
+<div id="toast" role="status"></div>
+
+<div id="welcome">
+  <div class="logo">🚽👑</div>
+  <h1>TRONUL</h1>
+  <p style="font-size:1.2em;color:var(--text)" data-i="w_tag"></p>
+  <div class="lang" id="wLang"></div>
+  <p data-i="w_1"></p>
+  <p data-i="w_2"></p>
+  <p data-i="w_3"></p>
+  <button class="btn primary" id="wGo" data-i="w_go"></button>
+  <p class="foot" data-i="w_foot"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="nostr.js"></script>
+<script>
+'use strict';
+const VERSION = '1.0.0';
+/* ===================== i18n ===================== */
+const I18N = {
+ro:{search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
+ urgent:'Urgență!',urgent_sub:'du-mă la cel mai apropiat tron',w_tag:'Fiecare are dreptul la un tron.',
+ w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată România.',
+ w_2:'Datele vin din OpenStreetMap și de la oamenii care au fost acolo înaintea ta: „curată”, „fără hârtie”, „închisă”. Tu le poți ajuta pe următoarele.',
+ w_3:'Fără conturi, fără reclame, fără urmărire. Poziția ta nu pleacă niciodată de pe telefon.',w_go:'Caută-mi un tron',w_foot:'Trade-free · Apache-2.0 · Alexio',
+ pick_hint:'Mută harta până când 🚽 e exact pe toaletă.',pick_here:'Aici e tronul',pick_me:'Unde sunt eu',cancel:'Renunță',
+ free:'Gratuit',paid:'Cu plată',fee_unknown:'Plată necunoscută',wc_yes:'Accesibil ♿',wc_no:'Inaccesibil ♿',inside:'În incintă',customers:'Pentru clienți',baby:'Masă de înfășat',unisex:'Unisex',male:'Bărbați',female:'Femei',allday:'Non-stop',
+ open_now:'Deschis acum',closed_now:'Închis acum',hours_unknown:'Program necunoscut',hours:'Program',operator:'Operator',
+ st_ok:'Curată & funcțională',st_dirty:'Murdară',st_paper:'Fără hârtie/săpun',st_queue:'Coadă',st_closed:'Închisă / defectă',st_gone:'Nu mai există',st_paid:'Acum e cu plată',st_free:'Acum e gratuită',
+ ago:'acum {t}',min:'min',h:'h',d:'zile',just_now:'chiar acum',no_reports:'Nimeni n-a raportat încă. Fii primul 👑',clean:'Curățenie',reports:'rapoarte',
+ navigate:'Navighează',share:'Trimite',edit_osm:'Corectează în OpenStreetMap',report:'Cum e acolo?',thanks:'Mulțumim! Raportul tău ajută pe următorul.',
+ dist_walk:'{d} · ~{m} min pe jos',near_title:'Cel mai apropiat tron',none_near:'Niciun tron cunoscut în apropiere. Mărește zona sau adaugă unul.',
+ loc_denied:'Fără localizare nu te pot duce la tron. Permite accesul la poziție sau caută manual.',loc_wait:'Caut poziția…',
+ add_title:'Adaugă un tron',add_name:'Nume (opțional)',add_name_ph:'ex. WC Parcul Herăstrău, intrarea nord',add_fee:'Acces',add_send:'Trimite',add_ok:'Trimis! Apare pe hartă după ce încă cineva îl confirmă.',
+ consent_title:'Prima raportare',consent_text:'Rapoartele pleacă anonim prin relee publice Nostr: doar identificatorul toaletei și starea, cu o cheie nouă de fiecare dată. Niciodată poziția ta. Ești de acord?',consent_ok:'Da, trimite',
+ settings:'Setări',lang:'Limbă',theme:'Temă deschisă',contrast:'Contrast ridicat',big:'Text mare',motion:'Fără animații',install:'Instalează pe telefon',install_ios:'Pe iPhone: Partajează → „Adaugă pe ecranul principal”.',server:'Server propriu (opțional)',server_ph:'https://…',
+ about:'TRONUL · date © OpenStreetMap (ODbL) · cod Apache-2.0 · fără conturi, fără urmărire',update:'Versiune nouă disponibilă.',reload:'Reîncarcă',
+ stats:'{n} tronuri în zonă · {f} gratuite · {p} cu plată',stats_loading:'Se încarcă regatul…',stats_none:'Nicio toaletă pe hartă aici — mărește zona',stats_nodata:'Datele OpenStreetMap se publică la prima rulare a GitHub Actions.',
+ urgent_go:'Du-mă acolo!',confirm:'Confirm că există',pending:'În așteptarea confirmării',demo:'DEMO',
+ jokes:['Nevoia te învață. Noi te ducem.','Regele e gol? Nu — regele e la tron.','Un tron la timp face cât o coroană.','Toți suntem egali în fața tronului.','Cine caută, găsește. Cine se grăbește, apasă URGENȚĂ.','Tronul nu se cere, se găsește.'],
+ walk_near:'E la doi pași — ține-te!',walk_mid:'Mers vioi și ai ajuns.',walk_far:'O plimbare cu scop.',walk_very:'E departe… poate un taxi?'},
+en:{search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
+ urgent:'Emergency!',urgent_sub:'take me to the nearest throne',w_tag:'Everyone deserves a throne.',
+ w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing across Romania.',
+ w_2:'Data comes from OpenStreetMap and from the people who were there before you: "clean", "no paper", "closed". You can help the next ones.',
+ w_3:'No accounts, no ads, no tracking. Your location never leaves your phone.',w_go:'Find me a throne',w_foot:'Trade-free · Apache-2.0 · Alexio',
+ pick_hint:'Move the map until 🚽 sits exactly on the toilet.',pick_here:'The throne is here',pick_me:'Where I am',cancel:'Cancel',
+ free:'Free',paid:'Paid',fee_unknown:'Fee unknown',wc_yes:'Accessible ♿',wc_no:'Not accessible ♿',inside:'Inside a venue',customers:'Customers only',baby:'Changing table',unisex:'Unisex',male:'Men',female:'Women',allday:'24/7',
+ open_now:'Open now',closed_now:'Closed now',hours_unknown:'Hours unknown',hours:'Hours',operator:'Operator',
+ st_ok:'Clean & working',st_dirty:'Dirty',st_paper:'No paper/soap',st_queue:'Queue',st_closed:'Closed / broken',st_gone:'Gone',st_paid:'Now paid',st_free:'Now free',
+ ago:'{t} ago',min:'min',h:'h',d:'days',just_now:'just now',no_reports:'Nobody has reported yet. Be the first 👑',clean:'Cleanliness',reports:'reports',
+ navigate:'Navigate',share:'Share',edit_osm:'Fix in OpenStreetMap',report:'How is it there?',thanks:'Thank you! Your report helps the next person.',
+ dist_walk:'{d} · ~{m} min walk',near_title:'Nearest throne',none_near:'No known throne nearby. Zoom out or add one.',
+ loc_denied:'Without location I cannot take you to the throne. Allow location or search manually.',loc_wait:'Finding your position…',
+ add_title:'Add a throne',add_name:'Name (optional)',add_name_ph:'e.g. WC Herăstrău Park, north gate',add_fee:'Access',add_send:'Send',add_ok:'Sent! It appears on the map once someone else confirms it.',
+ consent_title:'First report',consent_text:'Reports go out anonymously over public Nostr relays: only the toilet id and the status, with a fresh key every time. Never your location. OK?',consent_ok:'Yes, send',
+ settings:'Settings',lang:'Language',theme:'Light theme',contrast:'High contrast',big:'Large text',motion:'No animations',install:'Install on phone',install_ios:'On iPhone: Share → "Add to Home Screen".',server:'Own server (optional)',server_ph:'https://…',
+ about:'TRONUL · data © OpenStreetMap (ODbL) · code Apache-2.0 · no accounts, no tracking',update:'New version available.',reload:'Reload',
+ stats:'{n} thrones in view · {f} free · {p} paid',stats_loading:'Loading the kingdom…',stats_none:'No toilet on the map here — zoom out',stats_nodata:'OpenStreetMap data is published on the first GitHub Actions run.',
+ urgent_go:'Take me there!',confirm:'I confirm it exists',pending:'Awaiting confirmation',demo:'DEMO',
+ jokes:['Need is the best teacher. We are the best guide.','Is the king naked? No — the king is on the throne.','A throne in time saves the crown.','We are all equal before the throne.','Seek and you shall find. Hurry and press EMERGENCY.'],
+ walk_near:'Two steps away — hold on!',walk_mid:'A brisk walk and you are there.',walk_far:'A walk with a purpose.',walk_very:'Far away… maybe a taxi?'},
+hu:{search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
+ urgent:'Vészhelyzet!',urgent_sub:'vigyél a legközelebbi trónhoz',w_tag:'Mindenkinek jár egy trón.',
+ w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve egész Romániában.',
+ w_2:'Az adatok az OpenStreetMapből és azoktól származnak, akik előtted jártak ott: „tiszta”, „nincs papír”, „zárva”. Te is segíthetsz a következőknek.',
+ w_3:'Nincs fiók, nincs reklám, nincs követés. A helyzeted soha nem hagyja el a telefont.',w_go:'Keress nekem trónt',w_foot:'Trade-free · Apache-2.0 · Alexio',
+ pick_hint:'Mozgasd a térképet, amíg a 🚽 pontosan a mosdón áll.',pick_here:'Itt a trón',pick_me:'Ahol vagyok',cancel:'Mégse',
+ free:'Ingyenes',paid:'Fizetős',fee_unknown:'Díj ismeretlen',wc_yes:'Akadálymentes ♿',wc_no:'Nem akadálymentes ♿',inside:'Épületen belül',customers:'Csak vendégeknek',baby:'Pelenkázó',unisex:'Uniszex',male:'Férfi',female:'Női',allday:'0–24',
+ open_now:'Most nyitva',closed_now:'Most zárva',hours_unknown:'Nyitvatartás ismeretlen',hours:'Nyitvatartás',operator:'Üzemeltető',
+ st_ok:'Tiszta és működik',st_dirty:'Piszkos',st_paper:'Nincs papír/szappan',st_queue:'Sor',st_closed:'Zárva / rossz',st_gone:'Megszűnt',st_paid:'Most fizetős',st_free:'Most ingyenes',
+ ago:'{t} ezelőtt',min:'perc',h:'ó',d:'nap',just_now:'épp most',no_reports:'Még senki sem jelentett. Légy az első 👑',clean:'Tisztaság',reports:'jelentés',
+ navigate:'Navigáció',share:'Megosztás',edit_osm:'Javítás az OpenStreetMapen',report:'Milyen ott?',thanks:'Köszönjük! A jelentésed segít a következőnek.',
+ dist_walk:'{d} · ~{m} perc gyalog',near_title:'Legközelebbi trón',none_near:'Nincs ismert trón a közelben. Nagyíts ki vagy adj hozzá egyet.',
+ loc_denied:'Helymeghatározás nélkül nem tudlak a trónhoz vinni. Engedélyezd vagy keress kézzel.',loc_wait:'Helyzet keresése…',
+ add_title:'Trón hozzáadása',add_name:'Név (nem kötelező)',add_name_ph:'pl. WC Herăstrău park, északi kapu',add_fee:'Hozzáférés',add_send:'Küldés',add_ok:'Elküldve! Akkor jelenik meg, ha valaki más is megerősíti.',
+ consent_title:'Első jelentés',consent_text:'A jelentések névtelenül, nyilvános Nostr reléken mennek: csak a mosdó azonosítója és az állapot, minden alkalommal új kulccsal. Soha a helyzeted. Rendben?',consent_ok:'Igen, küldd',
+ settings:'Beállítások',lang:'Nyelv',theme:'Világos téma',contrast:'Nagy kontraszt',big:'Nagy betűk',motion:'Animáció nélkül',install:'Telepítés telefonra',install_ios:'iPhone-on: Megosztás → „Főképernyőhöz adás”.',server:'Saját szerver (opcionális)',server_ph:'https://…',
+ about:'TRONUL · adatok © OpenStreetMap (ODbL) · kód Apache-2.0 · fiók és követés nélkül',update:'Új verzió érhető el.',reload:'Újratöltés',
+ stats:'{n} trón a térképen · {f} ingyenes · {p} fizetős',stats_loading:'A királyság betöltése…',stats_none:'Itt nincs mosdó a térképen — nagyíts ki',stats_nodata:'Az OpenStreetMap adatok az első GitHub Actions futáskor jelennek meg.',
+ urgent_go:'Vigyél oda!',confirm:'Megerősítem, hogy létezik',pending:'Megerősítésre vár',demo:'DEMÓ',
+ jokes:['A szükség a legjobb tanító. Mi a legjobb vezető.','Meztelen a király? Nem — a király a trónon ül.','Mindenki egyenlő a trón előtt.'],
+ walk_near:'Két lépésre — tarts ki!',walk_mid:'Egy fürge séta és ott vagy.',walk_far:'Céltudatos séta.',walk_very:'Messze van… talán egy taxi?'},
+de:{search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
+ urgent:'Notfall!',urgent_sub:'bring mich zum nächsten Thron',w_tag:'Jeder hat ein Recht auf einen Thron.',
+ w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in ganz Rumänien.',
+ w_2:'Die Daten kommen aus OpenStreetMap und von Menschen, die vor dir dort waren: „sauber“, „kein Papier“, „geschlossen“. Du kannst den Nächsten helfen.',
+ w_3:'Keine Konten, keine Werbung, kein Tracking. Dein Standort verlässt nie dein Telefon.',w_go:'Finde mir einen Thron',w_foot:'Trade-free · Apache-2.0 · Alexio',
+ pick_hint:'Bewege die Karte, bis 🚽 genau auf der Toilette liegt.',pick_here:'Hier ist der Thron',pick_me:'Wo ich bin',cancel:'Abbrechen',
+ free:'Kostenlos',paid:'Gebühr',fee_unknown:'Gebühr unbekannt',wc_yes:'Barrierefrei ♿',wc_no:'Nicht barrierefrei ♿',inside:'In einem Gebäude',customers:'Nur für Kunden',baby:'Wickeltisch',unisex:'Unisex',male:'Herren',female:'Damen',allday:'24/7',
+ open_now:'Jetzt offen',closed_now:'Jetzt geschlossen',hours_unknown:'Öffnungszeiten unbekannt',hours:'Öffnungszeiten',operator:'Betreiber',
+ st_ok:'Sauber & funktioniert',st_dirty:'Schmutzig',st_paper:'Kein Papier/Seife',st_queue:'Schlange',st_closed:'Geschlossen / defekt',st_gone:'Existiert nicht mehr',st_paid:'Jetzt gebührenpflichtig',st_free:'Jetzt kostenlos',
+ ago:'vor {t}',min:'Min',h:'Std',d:'Tagen',just_now:'gerade eben',no_reports:'Noch keine Meldung. Sei die erste 👑',clean:'Sauberkeit',reports:'Meldungen',
+ navigate:'Navigieren',share:'Teilen',edit_osm:'In OpenStreetMap korrigieren',report:'Wie ist es dort?',thanks:'Danke! Deine Meldung hilft dem Nächsten.',
+ dist_walk:'{d} · ~{m} Min zu Fuß',near_title:'Nächster Thron',none_near:'Kein bekannter Thron in der Nähe. Herauszoomen oder einen hinzufügen.',
+ loc_denied:'Ohne Standort kann ich dich nicht zum Thron bringen. Standort erlauben oder manuell suchen.',loc_wait:'Position wird gesucht…',
+ add_title:'Thron hinzufügen',add_name:'Name (optional)',add_name_ph:'z. B. WC Herăstrău-Park, Nordtor',add_fee:'Zugang',add_send:'Senden',add_ok:'Gesendet! Erscheint auf der Karte, sobald jemand bestätigt.',
+ consent_title:'Erste Meldung',consent_text:'Meldungen gehen anonym über öffentliche Nostr-Relays: nur Toiletten-ID und Status, jedes Mal mit neuem Schlüssel. Nie dein Standort. Einverstanden?',consent_ok:'Ja, senden',
+ settings:'Einstellungen',lang:'Sprache',theme:'Helles Design',contrast:'Hoher Kontrast',big:'Große Schrift',motion:'Keine Animationen',install:'Auf dem Telefon installieren',install_ios:'Auf dem iPhone: Teilen → „Zum Home-Bildschirm“.',server:'Eigener Server (optional)',server_ph:'https://…',
+ about:'TRONUL · Daten © OpenStreetMap (ODbL) · Code Apache-2.0 · keine Konten, kein Tracking',update:'Neue Version verfügbar.',reload:'Neu laden',
+ stats:'{n} Throne im Blick · {f} kostenlos · {p} Gebühr',stats_loading:'Königreich wird geladen…',stats_none:'Keine Toilette hier auf der Karte — herauszoomen',stats_nodata:'OpenStreetMap-Daten erscheinen nach dem ersten GitHub-Actions-Lauf.',
+ urgent_go:'Bring mich hin!',confirm:'Ich bestätige, dass sie existiert',pending:'Wartet auf Bestätigung',demo:'DEMO',
+ jokes:['Not lehrt. Wir führen.','Ist der König nackt? Nein — der König sitzt auf dem Thron.','Vor dem Thron sind alle gleich.'],
+ walk_near:'Zwei Schritte — halte durch!',walk_mid:'Ein zügiger Spaziergang und du bist da.',walk_far:'Ein Spaziergang mit Ziel.',walk_very:'Weit weg… vielleicht ein Taxi?'},
+fr:{search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
+ urgent:'Urgence !',urgent_sub:'emmène-moi au trône le plus proche',w_tag:'Chacun a droit à un trône.',
+ w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans toute la Roumanie.',
+ w_2:'Les données viennent d’OpenStreetMap et des gens passés avant toi : « propre », « pas de papier », « fermé ». Tu peux aider les suivants.',
+ w_3:'Pas de compte, pas de pub, pas de pistage. Ta position ne quitte jamais ton téléphone.',w_go:'Trouve-moi un trône',w_foot:'Trade-free · Apache-2.0 · Alexio',
+ pick_hint:'Déplace la carte jusqu’à ce que 🚽 soit exactement sur les toilettes.',pick_here:'Le trône est ici',pick_me:'Où je suis',cancel:'Annuler',
+ free:'Gratuit',paid:'Payant',fee_unknown:'Tarif inconnu',wc_yes:'Accessible ♿',wc_no:'Non accessible ♿',inside:'Dans un établissement',customers:'Clients seulement',baby:'Table à langer',unisex:'Mixte',male:'Hommes',female:'Femmes',allday:'24h/24',
+ open_now:'Ouvert maintenant',closed_now:'Fermé maintenant',hours_unknown:'Horaires inconnus',hours:'Horaires',operator:'Exploitant',
+ st_ok:'Propre et fonctionnel',st_dirty:'Sale',st_paper:'Pas de papier/savon',st_queue:'File d’attente',st_closed:'Fermé / en panne',st_gone:'N’existe plus',st_paid:'Désormais payant',st_free:'Désormais gratuit',
+ ago:'il y a {t}',min:'min',h:'h',d:'jours',just_now:'à l’instant',no_reports:'Personne n’a encore signalé. Sois le premier 👑',clean:'Propreté',reports:'signalements',
+ navigate:'Y aller',share:'Partager',edit_osm:'Corriger dans OpenStreetMap',report:'C’est comment là-bas ?',thanks:'Merci ! Ton signalement aide le suivant.',
+ dist_walk:'{d} · ~{m} min à pied',near_title:'Trône le plus proche',none_near:'Aucun trône connu à proximité. Dézoome ou ajoutes-en un.',
+ loc_denied:'Sans position je ne peux pas t’emmener au trône. Autorise la localisation ou cherche à la main.',loc_wait:'Recherche de ta position…',
+ add_title:'Ajouter un trône',add_name:'Nom (facultatif)',add_name_ph:'ex. WC parc Herăstrău, entrée nord',add_fee:'Accès',add_send:'Envoyer',add_ok:'Envoyé ! Il apparaîtra quand quelqu’un d’autre l’aura confirmé.',
+ consent_title:'Premier signalement',consent_text:'Les signalements partent anonymement via des relais Nostr publics : seulement l’identifiant des toilettes et l’état, avec une nouvelle clé à chaque fois. Jamais ta position. D’accord ?',consent_ok:'Oui, envoyer',
+ settings:'Réglages',lang:'Langue',theme:'Thème clair',contrast:'Contraste élevé',big:'Grand texte',motion:'Sans animations',install:'Installer sur le téléphone',install_ios:'Sur iPhone : Partager → « Sur l’écran d’accueil ».',server:'Serveur personnel (facultatif)',server_ph:'https://…',
+ about:'TRONUL · données © OpenStreetMap (ODbL) · code Apache-2.0 · sans compte, sans pistage',update:'Nouvelle version disponible.',reload:'Recharger',
+ stats:'{n} trônes en vue · {f} gratuits · {p} payants',stats_loading:'Chargement du royaume…',stats_none:'Aucune toilette ici sur la carte — dézoome',stats_nodata:'Les données OpenStreetMap sont publiées au premier passage de GitHub Actions.',
+ urgent_go:'Emmène-moi !',confirm:'Je confirme qu’il existe',pending:'En attente de confirmation',demo:'DÉMO',
+ jokes:['Nécessité fait loi. Nous faisons le chemin.','Le roi est nu ? Non — le roi est sur le trône.','Tous égaux devant le trône.'],
+ walk_near:'À deux pas — tiens bon !',walk_mid:'Une marche rapide et tu y es.',walk_far:'Une promenade avec un but.',walk_very:'C’est loin… un taxi, peut-être ?'}
+};
+const LANGS = { ro: 'Română', en: 'English', hu: 'Magyar', de: 'Deutsch', fr: 'Français' };
+const store = { get: (k, d) => { try { const v = localStorage.getItem('tronul.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('tronul.' + k, JSON.stringify(v)); } catch {} } };
+let lang = store.get('lang', (navigator.language || 'ro').slice(0, 2));
+if (!I18N[lang]) lang = 'ro';
+const t = (k, vars = {}) => String((I18N[lang] && I18N[lang][k]) ?? I18N.ro[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.getElementById('q').placeholder = t('search');
+  document.getElementById('wLang').innerHTML = Object.entries(LANGS).map(([k, v]) => `<button aria-pressed="${k === lang}" data-l="${k}">${v}</button>`).join('');
+  updateStats();
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ===================== setări de afișare ===================== */
+const html = document.documentElement;
+function applyPrefs() {
+  html.dataset.theme = store.get('theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  html.dataset.contrast = store.get('contrast', false) ? 'high' : 'normal';
+  html.dataset.big = store.get('big', false) ? '1' : '0';
+  html.dataset.motion = store.get('motion', matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'normal';
+  document.querySelector('meta[name=theme-color]').content = html.dataset.theme === 'light' ? '#f6f1ff' : '#2a1452';
+}
+applyPrefs();
+
+/* ===================== harta ===================== */
+const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128 };
+const url = new URL(location.href);
+const view0 = store.get('view', null);
+const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
+  .setView([+url.searchParams.get('lat') || view0?.[0] || 44.4361, +url.searchParams.get('lon') || view0?.[1] || 26.1027], +url.searchParams.get('z') || view0?.[2] || 14);
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · TRONUL' }).addTo(map);
+const renderer = L.canvas({ padding: .5 });
+const layer = L.layerGroup().addTo(map);
+let meMarker = null, targetMarker = null, lineToTarget = null, myPos = store.get('me', null);
+
+/* ===================== date ===================== */
+const DATA = { index: null, counties: {}, loading: {}, reports: {}, added: [], pending: store.get('pending', []), live: {} };
+let SERVER = store.get('server', '') || (url.searchParams.get('server') || '');
+let serverMode = false;
+applyLang();
+async function detectServer() {
+  // dacă aplicația e servită de server/server.js (sau e setat un server), folosim API-ul lui
+  const base = SERVER ? SERVER.replace(/\/$/, '') : '.';
+  try {
+    const r = await fetch(base + '/api/version', { signal: AbortSignal.timeout(2500) });
+    const v = await r.json(); if (v.app === 'TRONUL') { serverMode = true; SERVER = base; startSSE(); }
+  } catch { serverMode = false; }
+}
+function startSSE() {
+  try {
+    const es = new EventSource(SERVER + '/api/stream');
+    es.onmessage = e => { try { const d = JSON.parse(e.data); if (d.ev === 'report' && d.toilet) { DATA.reports[d.toilet.id] = d.toilet; render(); if (current && current[2] === d.toilet.id) showSheet(current); } } catch {} };
+  } catch {}
+}
+async function loadIndex() {
+  try { DATA.index = await (await fetch('osm/index.json', { cache: 'no-cache' })).json(); } catch { DATA.index = { files: {} }; }
+  try { const r = await (await fetch('reports.json', { cache: 'no-cache' })).json(); for (const [id, v] of Object.entries(r.toilets || {})) DATA.reports[id] = { ...v, id }; DATA.added = r.added || []; } catch {}
+}
+async function loadCounty(c) {
+  if (DATA.counties[c] || DATA.loading[c]) return;
+  DATA.loading[c] = true;
+  try { DATA.counties[c] = (await (await fetch(`osm/${c}.json`)).json()).p || []; } catch { DATA.counties[c] = []; }
+  delete DATA.loading[c]; render();
+}
+let serverList = [], serverFetchTimer = 0;
+function visibleToilets() {
+  const b = map.getBounds(), s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast();
+  let list = [];
+  if (serverMode) list = serverList;
+  else {
+    for (const [c, f] of Object.entries(DATA.index?.files || {})) {
+      if (f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e) continue;
+      if (!DATA.counties[c]) { loadCounty(c); continue; }
+      list.push(...DATA.counties[c]);
+    }
+    list.push(...DATA.added);
+  }
+  list = list.concat(DATA.pending.map(p => [p.lat, p.lon, p.id, p.name, p.fee, -1, 0, '', '', '', 0, 'pending']));
+  return list.filter(x => x[0] >= s && x[0] <= n && x[1] >= w && x[1] <= e);
+}
+async function fetchServer() {
+  const b = map.getBounds();
+  try {
+    const r = await (await fetch(`${SERVER}/api/toilets?bbox=${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`)).json();
+    serverList = r.toilets || []; Object.assign(DATA.reports, r.reports || {}); render();
+  } catch {}
+}
+
+/* ===================== program de funcționare (parser simplu) ===================== */
+const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+function isOpen(hours, now = new Date()) {
+  // întoarce true/false sau null dacă nu știm
+  if (!hours) return null;
+  if (/24\s*\/\s*7|24h|non.?stop/i.test(hours)) return true;
+  const day = (now.getDay() + 6) % 7, mins = now.getHours() * 60 + now.getMinutes();
+  let known = false, open = false;
+  for (const rule of hours.split(/\s*;\s*/)) {
+    const m = rule.match(/^(?:(PH|SH)\s*)?([A-Za-z ,\-]*?)\s*((?:\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*)?)+|off|closed)$/);
+    if (!m) continue;
+    if (m[1]) continue; // sărbători: ignorăm
+    const daysPart = m[2].trim(), times = m[3];
+    let days = new Set();
+    if (!daysPart) DAYS.forEach((_, i) => days.add(i));
+    else for (const part of daysPart.split(/\s*,\s*/)) {
+      const r = part.match(/^([A-Z][a-z])(?:-([A-Z][a-z]))?$/); if (!r) { days = null; break; }
+      const a = DAYS.indexOf(r[1]), b = r[2] ? DAYS.indexOf(r[2]) : a; if (a < 0 || b < 0) { days = null; break; }
+      for (let i = a; ; i = (i + 1) % 7) { days.add(i); if (i === b) break; }
+    }
+    if (!days) continue;
+    known = true;
+    if (!days.has(day)) continue;
+    if (/off|closed/.test(times)) { open = false; continue; }
+    open = false;
+    for (const span of times.split(/\s*,\s*/)) {
+      const [a, b] = span.split(/\s*-\s*/).map(x => { const [h, mm] = x.split(':').map(Number); return h * 60 + mm; });
+      if (b >= a ? (mins >= a && mins < b) : (mins >= a || mins < b)) open = true;
+    }
+  }
+  return known ? open : null;
+}
+
+/* ===================== filtre ===================== */
+const filters = new Set(store.get('filters', []));
+function passes(x) {
+  const fee = feeOf(x), rep = repOf(x);
+  if (rep?.gone) return false;
+  if (filters.has('free') && !filters.has('paid') && fee !== 0) return false;
+  if (filters.has('paid') && !filters.has('free') && fee !== 1) return false;
+  if (filters.has('wc') && x[5] !== 1) return false;
+  if (filters.has('baby') && !(x[6] & F.CHANGING)) return false;
+  if (filters.has('public') && (x[6] & (F.INSIDE | F.CUSTOMERS))) return false;
+  if (filters.has('allday') && !(x[6] & F.ALLDAY) && isOpen(x[7]) !== true) return false;
+  if (filters.has('open')) { const o = isOpen(x[7]); if (o === false || (rep?.s === 'closed' && Date.now() - rep.t < 6 * 3600e3)) return false; }
+  return true;
+}
+const repOf = x => DATA.reports[x[2]] || DATA.live[x[2]] || null;
+function feeOf(x) { const r = repOf(x); return r && r.fee != null && Date.now() - (r.t || 0) < 30 * 86400e3 ? r.fee : x[4]; }
+document.querySelectorAll('.chip').forEach(ch => {
+  ch.setAttribute('aria-pressed', filters.has(ch.dataset.f));
+  ch.onclick = () => { const f = ch.dataset.f; filters.has(f) ? filters.delete(f) : filters.add(f); ch.setAttribute('aria-pressed', filters.has(f)); store.set('filters', [...filters]); render(); };
+});
+
+/* ===================== randare ===================== */
+const markers = new Map();
+let current = null;
+function colorOf(x) {
+  const rep = repOf(x), fresh = rep && rep.t && Date.now() - rep.t < 6 * 3600e3;
+  if (x[11] === 'pending') return '#9b8ad6';
+  if (fresh && (rep.s === 'closed' || rep.s === 'gone')) return '#ff5a6a';
+  if (fresh && (rep.s === 'dirty' || rep.s === 'paper')) return '#ff8a5c';
+  const fee = feeOf(x);
+  return fee === 0 ? '#3ddc84' : fee === 1 ? '#ffb020' : '#8a9bb8';
+}
+function render() {
+  const list = visibleToilets(), z = map.getZoom();
+  layer.clearLayers(); markers.clear();
+  let nF = 0, nP = 0, shown = 0;
+  const r = z >= 16 ? 9 : z >= 14 ? 7 : z >= 12 ? 5 : 3.5;
+  for (const x of list) {
+    if (!passes(x)) continue;
+    shown++; const fee = feeOf(x); if (fee === 0) nF++; else if (fee === 1) nP++;
+    const m = L.circleMarker([x[0], x[1]], { renderer, radius: r, color: '#1b1033', weight: 1.5, fillColor: colorOf(x), fillOpacity: .95 })
+      .on('click', () => showSheet(x));
+    if (x[6] & F.INSIDE) m.setStyle({ dashArray: '2 2', color: '#fff' });
+    if (current && current[2] === x[2]) m.setStyle({ radius: r + 4, color: '#f5c542', weight: 3 });
+    layer.addLayer(m); markers.set(x[2], m);
+  }
+  updateStats({ n: shown, f: nF, p: nP, any: list.length });
+}
+function updateStats(s) {
+  const el = document.getElementById('stats');
+  if (!DATA.index && !serverMode) return el.textContent = t('stats_loading');
+  if (!s) return;
+  if (!serverMode && DATA.index && !Object.keys(DATA.index.files || {}).length) return el.textContent = t('stats_nodata');
+  el.textContent = s.n ? t('stats', s) : t('stats_none');
+}
+map.on('moveend zoomend', () => {
+  const c = map.getCenter(); store.set('view', [+c.lat.toFixed(5), +c.lng.toFixed(5), map.getZoom()]);
+  if (serverMode) { clearTimeout(serverFetchTimer); serverFetchTimer = setTimeout(fetchServer, 250); } else render();
+});
+
+/* ===================== distanțe ===================== */
+const R = 6371000;
+function dist(a, b, c, d) { const p = Math.PI / 180, dLat = (c - a) * p, dLon = (d - b) * p, h = Math.sin(dLat / 2) ** 2 + Math.cos(a * p) * Math.cos(c * p) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const walkMin = m => Math.max(1, Math.round(m / 80));
+const walkJoke = m => t(m < 150 ? 'walk_near' : m < 600 ? 'walk_mid' : m < 1500 ? 'walk_far' : 'walk_very');
+function ago(ts) {
+  const d = Date.now() - ts, m = Math.round(d / 60000);
+  if (m < 1) return t('just_now');
+  if (m < 60) return t('ago', { t: m + ' ' + t('min') });
+  if (m < 48 * 60) return t('ago', { t: Math.round(m / 60) + ' ' + t('h') });
+  return t('ago', { t: Math.round(m / 1440) + ' ' + t('d') });
+}
+
+/* ===================== foaia de detalii ===================== */
+const sheet = document.getElementById('sheet'), shBody = document.getElementById('shBody'), dim = document.getElementById('dim');
+function openSheet(html, modal = false) { shBody.innerHTML = html; sheet.classList.add('open'); dim.classList.toggle('show', modal); shBody.scrollTop = 0; }
+function closeSheet() { sheet.classList.remove('open'); dim.classList.remove('show'); if (current) { current = null; render(); } if (targetMarker) { map.removeLayer(targetMarker); targetMarker = null; } if (lineToTarget) { map.removeLayer(lineToTarget); lineToTarget = null; } }
+dim.onclick = closeSheet;
+let touchY = 0;
+sheet.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+sheet.addEventListener('touchend', e => { if (e.changedTouches[0].clientY - touchY > 90 && shBody.scrollTop <= 0) closeSheet(); }, { passive: true });
+const STATUS_ICON = { ok: '✨', dirty: '🤢', paper: '🧻', queue: '🧍‍♂️🧍‍♀️', closed: '🔒', gone: '👻', paid: '💰', free: '🆓' };
+function crowns(score) { if (score == null || score < 0) return ''; const n = Math.max(1, Math.round(score / 20)); return '👑'.repeat(n) + '<span style="opacity:.25">' + '👑'.repeat(5 - n) + '</span>'; }
+
+function showSheet(x, fromUrgent = false) {
+  current = x; render();
+  const rep = repOf(x), fee = feeOf(x), open = isOpen(x[7]), pending = x[11] === 'pending';
+  const isAdded = x[2][0] === 'x', isDemo = x[2].startsWith('demo');
+  const badges = [];
+  badges.push(fee === 0 ? `<span class="badge free">🆓 ${t('free')}</span>` : fee === 1 ? `<span class="badge paid">💰 ${t('paid')}${x[8] ? ' · ' + esc(x[8]) : ''}</span>` : `<span class="badge">❔ ${t('fee_unknown')}</span>`);
+  if (open === true) badges.push(`<span class="badge ok">🕒 ${t('open_now')}</span>`); else if (open === false) badges.push(`<span class="badge bad">🕒 ${t('closed_now')}</span>`);
+  if (x[5] === 1) badges.push(`<span class="badge ok">${t('wc_yes')}</span>`); else if (x[5] === 0) badges.push(`<span class="badge">${t('wc_no')}</span>`);
+  if (x[6] & F.CHANGING) badges.push(`<span class="badge">👶 ${t('baby')}</span>`);
+  if (x[6] & F.ALLDAY) badges.push(`<span class="badge ok">🌙 ${t('allday')}</span>`);
+  if (x[6] & F.INSIDE) badges.push(`<span class="badge">🏬 ${t('inside')}</span>`);
+  if (x[6] & F.CUSTOMERS) badges.push(`<span class="badge warn">🧾 ${t('customers')}</span>`);
+  if (x[6] & F.UNISEX) badges.push(`<span class="badge">⚧ ${t('unisex')}</span>`);
+  else { if (x[6] & F.MALE) badges.push(`<span class="badge">🚹 ${t('male')}</span>`); if (x[6] & F.FEMALE) badges.push(`<span class="badge">🚺 ${t('female')}</span>`); }
+  if (pending) badges.push(`<span class="badge warn">⏳ ${t('pending')}</span>`);
+  if (isDemo) badges.push(`<span class="badge warn">${t('demo')}</span>`);
+
+  let distHtml = '';
+  if (myPos) { const d = dist(myPos[0], myPos[1], x[0], x[1]); distHtml = `<div class="sub">📍 ${t('dist_walk', { d: fmtDist(d), m: walkMin(d) })} — <i>${walkJoke(d)}</i></div>`; }
+  let statusHtml;
+  if (rep && (rep.s || rep.total)) {
+    const live = rep.s && Date.now() - rep.t < 6 * 3600e3;
+    statusHtml = `<div class="status"><div class="big">${rep.s ? STATUS_ICON[rep.s] : '👑'}</div><div><b>${rep.s ? t('st_' + rep.s) : t('clean')}</b>${rep.t ? ` <span class="sub">· ${ago(rep.t)}${live ? ' · LIVE' : ''}</span>` : ''}<div class="sub">${t('clean')}: <span class="crowns">${crowns(rep.score) || '—'}</span> · ${rep.total || 0} ${t('reports')}</div></div></div>`;
+  } else statusHtml = `<div class="status"><div class="big">👑</div><div class="sub">${t('no_reports')}</div></div>`;
+
+  const gm = `https://www.google.com/maps/dir/?api=1&destination=${x[0]},${x[1]}&travelmode=walking`;
+  const waze = `https://waze.com/ul?ll=${x[0]},${x[1]}&navigate=yes`;
+  const apple = `https://maps.apple.com/?daddr=${x[0]},${x[1]}&dirflg=w`;
+  const osm = `https://www.openstreetmap.org/${x[2][0] === 'n' ? 'node' : x[2][0] === 'w' ? 'way' : 'relation'}/${x[2].slice(1)}`;
+  const geo = `geo:${x[0]},${x[1]}?q=${x[0]},${x[1]}(${encodeURIComponent(x[3] || 'WC')})`;
+  const reps = ['ok', 'dirty', 'paper', 'queue', 'closed', 'gone'].map(k => `<button data-rep="${k}"><span>${STATUS_ICON[k]}</span>${t('st_' + k)}</button>`).join('');
+  const feeReps = `<button data-rep="${fee === 1 ? 'free' : 'paid'}"><span>${fee === 1 ? '🆓' : '💰'}</span>${t(fee === 1 ? 'st_free' : 'st_paid')}</button>`;
+  const jokes = t('jokes'); const joke = Array.isArray(jokes) ? jokes[Math.floor(Math.random() * jokes.length)] : I18N.ro.jokes[0];
+
+  openSheet(`
+    <h2 id="shTitle"><span>🚽 ${esc(x[3] || (fromUrgent ? t('near_title') : 'WC'))}</span><button class="x icon" style="width:36px;height:36px;font-size:16px" id="shClose" aria-label="${t('cancel')}">✕</button></h2>
+    ${fromUrgent ? `<div class="sub" style="color:var(--gold);font-weight:700">🚨 ${t('near_title')}</div>` : ''}
+    ${distHtml}
+    <div class="badges">${badges.join('')}</div>
+    ${x[7] ? `<div class="sub">🕒 ${t('hours')}: ${esc(x[7])}</div>` : `<div class="sub">🕒 ${t('hours_unknown')}</div>`}
+    ${x[9] ? `<div class="sub">🏢 ${t('operator')}: ${esc(x[9])}</div>` : ''}
+    ${statusHtml}
+    <div class="row">
+      <a class="btn primary" href="${gm}" target="_blank" rel="noopener" id="navBtn">🧭 ${t('navigate')}</a>
+      <button class="btn small" id="shShare">🔗 ${t('share')}</button>
+    </div>
+    <div class="row" style="margin-top:-4px">
+      <a class="btn small" href="${waze}" target="_blank" rel="noopener">Waze</a>
+      <a class="btn small" href="${apple}" target="_blank" rel="noopener">Apple</a>
+      <a class="btn small" href="${geo}">geo:</a>
+      ${!isAdded && !isDemo && !pending ? `<a class="btn small" href="${osm}" target="_blank" rel="noopener">OSM</a>` : ''}
+    </div>
+    <h3>${t('report')}</h3>
+    <div class="rep">${reps}${feeReps}${isAdded ? `<button data-rep="confirm"><span>✅</span>${t('confirm')}</button>` : ''}</div>
+    <div class="joke">„${esc(joke)}”</div>
+    <div class="foot">${t('about')}</div>`);
+  document.getElementById('shClose').onclick = closeSheet;
+  document.getElementById('shShare').onclick = () => {
+    const u = new URL(location.href.split('?')[0]); u.searchParams.set('t', x[2]); u.searchParams.set('lat', x[0]); u.searchParams.set('lon', x[1]); u.searchParams.set('z', 17);
+    const text = `🚽👑 ${x[3] || 'WC'} — TRONUL`;
+    if (navigator.share) navigator.share({ title: 'TRONUL', text, url: u.href }).catch(() => {}); else { navigator.clipboard?.writeText(u.href); toast('🔗 ' + u.href); }
+  };
+  shBody.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => sendReport(x, b.dataset.rep, b));
+  if (targetMarker) map.removeLayer(targetMarker);
+  targetMarker = L.marker([x[0], x[1]], { icon: L.divIcon({ className: '', html: '<div class="target"></div>', iconSize: [40, 40], iconAnchor: [20, 20] }), interactive: false }).addTo(map);
+  if (lineToTarget) { map.removeLayer(lineToTarget); lineToTarget = null; }
+  if (myPos && fromUrgent) lineToTarget = L.polyline([myPos, [x[0], x[1]]], { color: '#f5c542', weight: 3, dashArray: '6 8', opacity: .9 }).addTo(map);
+}
+
+/* ===================== rapoarte (Nostr / server) ===================== */
+let nostr = null;
+function nostrConnect() {
+  if (nostr || !globalThis.TronulNostr) return;
+  nostr = TronulNostr.connect({
+    onReport: r => {
+      if (r.type === 'new') { if (!DATA.added.some(a => a[2] === r.toilet) && !DATA.pending.some(p => p.id === r.toilet)) { /* așteaptă confirmarea prin GitHub Actions */ } return; }
+      if (r.type === 'confirm') return;
+      const cur = DATA.live[r.toilet] || DATA.reports[r.toilet] || { id: r.toilet, n: {}, total: 0 };
+      const upd = { ...cur, n: { ...cur.n, [r.type]: (cur.n?.[r.type] || 0) + 1 }, total: (cur.total || 0) + 1 };
+      if (r.type === 'paid' || r.type === 'free') { upd.fee = r.type === 'paid' ? 1 : 0; upd.t = Math.max(upd.t || 0, r.t); }
+      else if (!upd.t || r.t >= upd.t) { upd.s = r.type; upd.t = r.t; }
+      DATA.live[r.toilet] = upd; DATA.reports[r.toilet] = upd; render();
+      if (current && current[2] === r.toilet) showSheet(current);
+    },
+    onStatus: () => {}
+  });
+}
+if (store.get('consent', false)) setTimeout(nostrConnect, 1500);
+async function ensureConsent() {
+  if (serverMode || store.get('consent', false)) return true;
+  return new Promise(res => {
+    openSheet(`<h2>🔐 ${t('consent_title')}</h2><p>${t('consent_text')}</p><div class="row"><button class="btn primary" id="cOk">${t('consent_ok')}</button><button class="btn" id="cNo">${t('cancel')}</button></div>`, true);
+    document.getElementById('cOk').onclick = () => { store.set('consent', true); nostrConnect(); res(true); };
+    document.getElementById('cNo').onclick = () => { closeSheet(); res(false); };
+  });
+}
+async function sendReport(x, type, btn) {
+  const ok = await ensureConsent(); if (!ok) { showSheet(x); return; }
+  if (btn) { btn.classList.add('sent'); btn.disabled = true; }
+  try {
+    if (serverMode) {
+      const r = await (await fetch(SERVER + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: x[2], type, device: deviceId() }) })).json();
+      if (r.error) throw new Error(r.error);
+      if (r.toilet) DATA.reports[x[2]] = r.toilet;
+    } else {
+      await nostr.publish({ k: type, i: x[2] });
+      const cur = DATA.reports[x[2]] || { id: x[2], n: {}, total: 0 };
+      const upd = { ...cur, n: { ...cur.n, [type]: (cur.n?.[type] || 0) + 1 }, total: (cur.total || 0) + 1, t: Date.now() };
+      if (type === 'paid' || type === 'free') upd.fee = type === 'paid' ? 1 : 0; else if (type !== 'confirm') upd.s = type;
+      DATA.reports[x[2]] = upd; DATA.live[x[2]] = upd;
+    }
+    toast('👑 ' + t('thanks')); render(); showSheet(x);
+  } catch (e) { toast('⚠️ ' + e.message); if (btn) { btn.classList.remove('sent'); btn.disabled = false; } }
+}
+function deviceId() { let d = store.get('device', null); if (!d) { d = crypto.randomUUID(); store.set('device', d); } return d; }
+
+/* ===================== adaugă un tron ===================== */
+const body = document.body;
+document.getElementById('btnAdd').onclick = () => { closeSheet(); body.classList.add('picking'); };
+document.getElementById('pickCancel').onclick = () => body.classList.remove('picking');
+document.getElementById('pickMe').onclick = () => locate(pos => { map.setView(pos, 18); });
+document.getElementById('pickHere').onclick = () => { const c = map.getCenter(); body.classList.remove('picking'); addForm(c.lat, c.lng); };
+function addForm(lat, lon) {
+  let fee = 0;
+  openSheet(`<h2>➕ ${t('add_title')}</h2><div class="sub">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>
+    <label class="f" for="addName">${t('add_name')}</label><input class="f" id="addName" maxlength="40" placeholder="${esc(t('add_name_ph'))}">
+    <label class="f">${t('add_fee')}</label><div class="seg"><button id="segFree" aria-pressed="true">🆓 ${t('free')}</button><button id="segPaid" aria-pressed="false">💰 ${t('paid')}</button></div>
+    <div class="row"><button class="btn primary" id="addSend">📨 ${t('add_send')}</button><button class="btn" id="addCancel">${t('cancel')}</button></div>`, true);
+  const sf = document.getElementById('segFree'), sp = document.getElementById('segPaid');
+  sf.onclick = () => { fee = 0; sf.setAttribute('aria-pressed', 'true'); sp.setAttribute('aria-pressed', 'false'); };
+  sp.onclick = () => { fee = 1; sp.setAttribute('aria-pressed', 'true'); sf.setAttribute('aria-pressed', 'false'); };
+  document.getElementById('addCancel').onclick = closeSheet;
+  document.getElementById('addSend').onclick = async () => {
+    const name = document.getElementById('addName').value.trim().slice(0, 40);
+    const ok = await ensureConsent(); if (!ok) return;
+    const id = TronulNostr.newId(lat, lon);
+    try {
+      if (serverMode) {
+        const r = await (await fetch(SERVER + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'new', lat, lon, fee, name, device: deviceId() }) })).json();
+        if (r.error) throw new Error(r.error);
+      } else await nostr.publish({ k: 'new', la: +lat.toFixed(5), lo: +lon.toFixed(5), f: fee, n: name });
+      DATA.pending.push({ id, lat: +lat.toFixed(5), lon: +lon.toFixed(5), fee, name, t: Date.now() }); store.set('pending', DATA.pending.slice(-50));
+      closeSheet(); toast('👑 ' + t('add_ok')); render();
+    } catch (e) { toast('⚠️ ' + e.message); }
+  };
+}
+
+/* ===================== localizare & URGENȚĂ ===================== */
+function setMe(lat, lon) {
+  myPos = [lat, lon]; store.set('me', myPos);
+  if (!meMarker) meMarker = L.marker(myPos, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
+  else meMarker.setLatLng(myPos);
+}
+function locate(cb, silent = false) {
+  if (!navigator.geolocation) { toast('⚠️ ' + t('loc_denied')); return; }
+  if (!silent) toast('📍 ' + t('loc_wait'));
+  navigator.geolocation.getCurrentPosition(p => { setMe(p.coords.latitude, p.coords.longitude); cb && cb(myPos); },
+    () => { if (!silent) toast('⚠️ ' + t('loc_denied')); if (myPos && cb) cb(myPos); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+}
+document.getElementById('btnLocate').onclick = () => locate(pos => map.setView(pos, Math.max(map.getZoom(), 16)));
+function candidates() {
+  // toate toaletele încărcate (nu doar cele vizibile), fără cele dispărute/închise acum
+  let all = serverMode ? serverList : Object.values(DATA.counties).flat().concat(DATA.added);
+  all = all.concat(DATA.pending.map(p => [p.lat, p.lon, p.id, p.name, p.fee, -1, 0, '', '', '', 0, 'pending']));
+  return all.filter(x => { const r = repOf(x); if (r?.gone) return false; if (r?.s === 'closed' && Date.now() - r.t < 6 * 3600e3) return false; if (isOpen(x[7]) === false) return false; return passes(x) || (!filters.has('free') && !filters.has('paid')); });
+}
+function urgent() {
+  const btn = document.getElementById('urgent'); btn.classList.remove('pulse');
+  locate(pos => {
+    let best = null, bd = Infinity;
+    for (const x of candidates()) { const d = dist(pos[0], pos[1], x[0], x[1]); if (d < bd) { bd = d; best = x; } }
+    if (!best) {
+      // poate nu e încărcat județul: încărcăm indexul pentru poziția curentă și mai încercăm o dată
+      for (const [c, f] of Object.entries(DATA.index?.files || {})) if (pos[0] >= f.b[0] - .3 && pos[0] <= f.b[2] + .3 && pos[1] >= f.b[1] - .3 && pos[1] <= f.b[3] + .3) loadCounty(c);
+      toast('🫥 ' + t('none_near')); map.setView(pos, 15); return;
+    }
+    map.fitBounds(L.latLngBounds([pos, [best[0], best[1]]]).pad(.35), { maxZoom: 18 });
+    showSheet(best, true);
+    if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+  });
+}
+document.getElementById('urgent').onclick = urgent;
+
+/* ===================== căutare localități ===================== */
+let places = null;
+const q = document.getElementById('q'), sugg = document.getElementById('sugg');
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function loadPlaces() { if (places) return; try { places = (await (await fetch('osm/localitati.json')).json()).p || []; } catch { places = []; } }
+q.addEventListener('focus', loadPlaces);
+q.addEventListener('input', async () => {
+  await loadPlaces(); const v = norm(q.value.trim()); if (v.length < 2) { sugg.style.display = 'none'; return; }
+  const hits = places.filter(p => norm(p[0]).startsWith(v)).slice(0, 12).concat(places.filter(p => !norm(p[0]).startsWith(v) && norm(p[0]).includes(v)).slice(0, 6));
+  if (!hits.length) { sugg.style.display = 'none'; return; }
+  sugg.innerHTML = hits.map(p => `<button data-lat="${p[2]}" data-lon="${p[3]}">${esc(p[0])}<small>${esc(p[1])}</small></button>`).join('');
+  sugg.style.display = 'block';
+  sugg.querySelectorAll('button').forEach(b => b.onclick = () => { map.setView([+b.dataset.lat, +b.dataset.lon], 14); sugg.style.display = 'none'; q.value = b.textContent.replace(/[A-Z]{1,2}$/, '').trim(); q.blur(); });
+});
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = sugg.querySelector('button'); if (b) b.click(); } if (e.key === 'Escape') sugg.style.display = 'none'; });
+document.addEventListener('click', e => { if (!e.target.closest('#search')) sugg.style.display = 'none'; });
+
+/* ===================== setări ===================== */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+document.getElementById('btnSettings').onclick = () => {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  openSheet(`<h2>⚙️ ${t('settings')}<button class="x icon" style="width:36px;height:36px;font-size:16px" id="shClose">✕</button></h2>
+    <label class="f">${t('lang')}</label><div class="lang" id="sLang" style="justify-content:flex-start">${Object.entries(LANGS).map(([k, v]) => `<button aria-pressed="${k === lang}" data-l="${k}">${v}</button>`).join('')}</div>
+    <label class="toggle"><span>☀️ ${t('theme')}</span><input type="checkbox" id="sTheme" ${html.dataset.theme === 'light' ? 'checked' : ''}></label>
+    <label class="toggle"><span>◐ ${t('contrast')}</span><input type="checkbox" id="sContrast" ${store.get('contrast', false) ? 'checked' : ''}></label>
+    <label class="toggle"><span>🔠 ${t('big')}</span><input type="checkbox" id="sBig" ${store.get('big', false) ? 'checked' : ''}></label>
+    <label class="toggle"><span>🐢 ${t('motion')}</span><input type="checkbox" id="sMotion" ${html.dataset.motion === 'reduce' ? 'checked' : ''}></label>
+    ${installEvt ? `<div class="row"><button class="btn primary" id="sInstall">📲 ${t('install')}</button></div>` : isIOS ? `<p class="sub">📲 ${t('install_ios')}</p>` : ''}
+    <label class="f" for="sServer">${t('server')}</label><input class="f" id="sServer" placeholder="${t('server_ph')}" value="${esc(store.get('server', ''))}">
+    <p class="foot">${t('about')} · v${VERSION} · <a href="https://github.com/chiuta/TRONUL" target="_blank" rel="noopener">GitHub</a> · <a href="../" target="_blank">tronul.fediverse.ro</a></p>`);
+  document.getElementById('shClose').onclick = closeSheet;
+  document.querySelectorAll('#sLang button').forEach(b => b.onclick = () => { lang = b.dataset.l; store.set('lang', lang); applyLang(); document.getElementById('btnSettings').click(); render(); });
+  document.getElementById('sTheme').onchange = e => { store.set('theme', e.target.checked ? 'light' : 'dark'); applyPrefs(); };
+  document.getElementById('sContrast').onchange = e => { store.set('contrast', e.target.checked); applyPrefs(); };
+  document.getElementById('sBig').onchange = e => { store.set('big', e.target.checked); applyPrefs(); };
+  document.getElementById('sMotion').onchange = e => { store.set('motion', e.target.checked); applyPrefs(); };
+  document.getElementById('sInstall')?.addEventListener('click', async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; });
+  document.getElementById('sServer').onchange = e => { store.set('server', e.target.value.trim()); location.reload(); };
+};
+
+/* ===================== toast, actualizări, pornire ===================== */
+let toastTimer = 0;
+function toast(msg, action) {
+  const el = document.getElementById('toast');
+  el.innerHTML = esc(msg) + (action ? `<button id="toastBtn">${esc(action.label)}</button>` : ''); el.classList.add('show');
+  if (action) document.getElementById('toastBtn').onclick = action.fn;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), action ? 15000 : 3500);
+}
+async function checkUpdate() {
+  try {
+    const v = await (await fetch('../version.json', { cache: 'no-store' })).json();
+    if (v.app === 'TRONUL' && v.version && v.version !== VERSION) toast('🆕 ' + t('update'), { label: t('reload'), fn: async () => { const reg = await navigator.serviceWorker?.getRegistration(); reg?.waiting?.postMessage('SKIP_WAITING'); location.reload(); } });
+  } catch {}
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').then(reg => { reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('🆕 ' + t('update'), { label: t('reload'), fn: () => { w.postMessage('SKIP_WAITING'); location.reload(); } }); }); }); }).catch(() => {});
+  setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 3600e3);
+}
+/* ecran de bun venit (o singură dată) */
+const welcome = document.getElementById('welcome');
+const URGENT_START = url.searchParams.get('urgent') === '1';
+if (!store.get('seen', false) && !url.searchParams.get('t') && !URGENT_START) { welcome.classList.add('show'); }
+document.getElementById('wLang').onclick = e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; store.set('lang', lang); applyLang(); } };
+document.getElementById('wGo').onclick = () => { welcome.classList.remove('show'); store.set('seen', true); locate(pos => map.setView(pos, 16), true); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); body.classList.remove('picking'); } });
+
+(async () => {
+  await detectServer();
+  await loadIndex();
+  if (serverMode) await fetchServer(); else render();
+  if (myPos) setMe(myPos[0], myPos[1]);
+  const tid = url.searchParams.get('t');
+  if (tid) {
+    const find = () => visibleToilets().find(x => x[2] === tid);
+    let x = find(); if (!x) { await new Promise(r => setTimeout(r, 1200)); x = find(); }
+    if (x) showSheet(x);
+  }
+  if (URGENT_START) { store.set('seen', true); setTimeout(urgent, 300); }
+})();
+</script>
+</body>
+</html>

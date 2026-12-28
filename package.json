@@ -1,0 +1,56 @@
+{
+  "name": "tronul",
+  "version": "1.0.0",
+  "description": "TRONUL — harta toaletelor publice din România (gratuite și cu plată), cu rapoarte de la oameni, fără conturi și fără urmărire. PWA single-file + server Node.js fără dependențe.",
+  "main": "server/server.js",
+  "bin": {
+    "tronul": "server/server.js"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test 'test/**/*.test.js'",
+    "demo": "TRONUL_DEMO=1 node server/server.js",
+    "fetch-osm": "node tools/fetch-osm.mjs public/osm",
+    "aggregate": "node tools/aggregate.mjs .tronul-state/state.json public/reports.json"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "toilets",
+    "toalete",
+    "wc",
+    "public-toilets",
+    "bucuresti",
+    "bucharest",
+    "romania",
+    "pwa",
+    "openstreetmap",
+    "nostr",
+    "crowdsourcing",
+    "trade-free",
+    "offline-first",
+    "accessibility"
+  ],
+  "author": "Alexio <alexio@trom.tf>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chiuta/TRONUL.git"
+  },
+  "homepage": "https://tronul.fediverse.ro",
+  "bugs": {
+    "url": "https://github.com/chiuta/TRONUL/issues"
+  },
+  "files": [
+    "server/",
+    "public/",
+    "deploy/",
+    "docs/",
+    "README*.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
+  ],
+  "private": false
+}

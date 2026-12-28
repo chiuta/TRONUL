@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRONUL — fiecare are dreptul la un tron 🚽👑</title>
+<meta name="description" content="TRONUL: harta toaletelor publice din România — gratuite și cu plată, accesibile, deschise acum. Buton de URGENȚĂ, rapoarte de la oameni, fără conturi, fără urmărire. Începem cu Bucureștiul.">
+<meta property="og:title" content="TRONUL — fiecare are dreptul la un tron">
+<meta property="og:description" content="Unde e cea mai apropiată toaletă? Gratuită sau cu plată, deschisă acum, accesibilă. Apasă URGENȚĂ.">
+<meta property="og:image" content="https://tronul.fediverse.ro/app/icon-512.png">
+<meta name="theme-color" content="#1a0f33">
+<link rel="icon" href="app/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app/manifest.webmanifest">
+<style>
+:root{--bg:#1a0f33;--bg2:#241547;--panel:#2a1452;--line:#4a2d85;--text:#f4efff;--muted:#b9a9dc;--gold:#f5c542;--gold2:#ffd96b;--free:#3ddc84;--paid:#ffb020;--red:#ff3b5c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#3a1d75 0%,var(--bg) 60%);color:var(--text)}
+a{color:var(--gold2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+nav .brand{font-weight:900;letter-spacing:.08em;font-size:1.2em;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text)}
+nav .brand b{color:var(--gold)}
+nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav .links a,.lang button{padding:8px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--muted);font-weight:600;font-size:.9em;background:none;cursor:pointer;font-family:inherit}
+.lang button[aria-pressed=true]{background:var(--gold);color:#1b1033;border-color:var(--gold)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 0 30px}
+.hero h1{font-size:clamp(2.4em,6vw,4.4em);line-height:1.02;margin:0 0 14px;letter-spacing:-.02em}
+.hero h1 span{color:var(--gold);display:block}
+.hero p.lead{font-size:1.25em;color:var(--muted);margin:0 0 24px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:16px;font-weight:800;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--panel);font-size:1.05em;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.gold{background:var(--gold);color:#1b1033;border-color:var(--gold)}
+.btn.red{background:linear-gradient(135deg,#ff3b5c,#ff7a3d);color:#fff;border:0;box-shadow:0 12px 30px rgba(255,59,92,.4)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,92,.6)}100%{box-shadow:0 0 0 22px rgba(255,59,92,0)}}
+.btn.red{animation:pulse 1.4s ease-out infinite}
+/* telefon */
+.phone{justify-self:center;width:300px;height:620px;border-radius:44px;background:#0d0820;border:10px solid #2d1a5a;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #4a2d85;position:relative;overflow:hidden}
+.phone .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:26px;border-radius:14px;background:#0d0820;z-index:3}
+.phone .screen{position:absolute;inset:0;background:linear-gradient(#2b1a55,#1a1040)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px}
+.street{position:absolute;background:rgba(255,255,255,.08);border-radius:3px}
+.pin{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid #1b1033;transform:translate(-50%,-50%)}
+.pin.free{background:var(--free)}.pin.paid{background:var(--paid)}.pin.unk{background:#8a9bb8}
+.pin.target::after{content:"";position:absolute;inset:-14px;border:3px solid var(--gold);border-radius:50%;animation:ring 1.3s ease-out infinite}
+@keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.me{position:absolute;width:16px;height:16px;border-radius:50%;background:#4aa3ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(74,163,255,.35);transform:translate(-50%,-50%)}
+.route{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.route path{stroke:var(--gold);stroke-width:3;stroke-dasharray:6 8;fill:none;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.ptop{position:absolute;top:46px;left:12px;right:12px;display:flex;gap:6px;z-index:2}
+.ptop span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:700}
+.pcard{position:absolute;left:10px;right:10px;bottom:70px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;font-size:12px;z-index:2;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.pcard b{font-size:14px}
+.pcard .badges{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.pcard .badges span{border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:10px}
+.pcard .badges .f{border-color:var(--free);color:var(--free)}
+.purg{position:absolute;left:10px;right:10px;bottom:14px;background:linear-gradient(135deg,#ff3b5c,#ff7a3d);border-radius:14px;padding:12px;text-align:center;font-weight:900;font-size:14px;z-index:2;letter-spacing:.04em}
+.purg small{display:block;font-weight:500;font-size:10px;opacity:.95}
+/* statistici */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:10px 0 40px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.stat .n{font-size:2em;font-weight:900;color:var(--gold)}
+.stat .l{color:var(--muted);font-size:.9em}
+h2{font-size:clamp(1.6em,3.5vw,2.3em);margin:50px 0 10px;letter-spacing:-.01em}
+h2 small{display:block;color:var(--muted);font-size:.5em;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card .ic{font-size:2em;line-height:1;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:1.1em}
+.card p{margin:0;color:var(--muted);font-size:.95em}
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1b1033;font-weight:900;display:grid;place-items:center;flex:none;font-size:1.1em}
+.step b{display:block;margin-bottom:4px}
+.step span{color:var(--muted);font-size:.95em}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:6px;border:2px solid #1b1033}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin:8px 0 0}
+.quote{text-align:center;font-style:italic;color:var(--muted);font-size:1.2em;margin:40px 0;min-height:1.6em}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 50px;color:var(--muted);font-size:.9em}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+code{background:var(--bg2);padding:2px 6px;border-radius:6px;font-size:.9em}
+pre{background:#0d0820;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.88em}
+.cities{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.cities a{padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--text);font-weight:600;font-size:.95em}
+.cities a:hover{border-color:var(--gold)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.phone{width:270px;height:560px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="brand" href="./"><span>👑</span><span>TRO<b>N</b>UL</span></a>
+  <div class="lang"><button data-l="ro" aria-pressed="true">RO</button><button data-l="en" aria-pressed="false">EN</button></div>
+  <div class="links">
+    <a href="#cum" data-ro="Cum merge" data-en="How it works">Cum merge</a><a href="#orase" data-ro="Orașe" data-en="Cities">Orașe</a><a href="#intrebari" data-ro="Întrebări" data-en="Questions">Întrebări</a><a href="https://github.com/chiuta/TRONUL">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <h1 data-ro="Unde e cea mai apropiată toaletă?<span>Fiecare are dreptul la un tron.</span>" data-en="Where is the nearest toilet?<span>Everyone deserves a throne.</span>">Unde e cea mai apropiată toaletă?<span>Fiecare are dreptul la un tron.</span></h1>
+    <p class="lead" data-ro="TRONUL îți arată toaletele publice din jur — <b>gratuite și cu plată</b>, accesibile, deschise acum — cu un singur buton de <b>URGENȚĂ</b>. Începem cu Bucureștiul și continuăm în toată România. Fără conturi, fără reclame, fără urmărire." data-en="TRONUL shows the public toilets around you — <b>free and paid</b>, accessible, open now — with a single <b>EMERGENCY</b> button. Starting with Bucharest, growing across Romania. No accounts, no ads, no tracking.">TRONUL îți arată toaletele publice din jur — <b>gratuite și cu plată</b>, accesibile, deschise acum — cu un singur buton de <b>URGENȚĂ</b>. Începem cu Bucureștiul și continuăm în toată România. Fără conturi, fără reclame, fără urmărire.</p>
+    <div class="cta">
+      <a class="btn red" href="app/?urgent=1">🚨 <span data-ro="URGENȚĂ — du-mă la tron" data-en="EMERGENCY — take me to a throne">URGENȚĂ — du-mă la tron</span></a>
+      <a class="btn gold" href="app/">🗺️ <span data-ro="Deschide harta" data-en="Open the map">Deschide harta</span></a>
+    </div>
+    <p style="color:var(--muted);font-size:.9em;margin-top:14px" data-ro="Se instalează ca aplicație pe Android și iPhone, direct din browser. Merge și offline." data-en="Installs as an app on Android and iPhone straight from the browser. Works offline too.">Se instalează ca aplicație pe Android și iPhone, direct din browser. Merge și offline.</p>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="grid"></div>
+      <div class="street" style="left:0;right:0;top:200px;height:14px"></div>
+      <div class="street" style="left:0;right:0;top:330px;height:10px;transform:rotate(-8deg)"></div>
+      <div class="street" style="top:0;bottom:0;left:90px;width:12px"></div>
+      <div class="street" style="top:0;bottom:0;left:210px;width:9px;transform:rotate(6deg)"></div>
+      <svg class="route" viewBox="0 0 300 620"><path d="M150 400 C 160 340, 200 320, 230 250"/></svg>
+      <div class="pin free target" style="left:230px;top:250px"></div>
+      <div class="pin paid" style="left:70px;top:160px"></div>
+      <div class="pin free" style="left:120px;top:300px"></div>
+      <div class="pin unk" style="left:250px;top:120px"></div>
+      <div class="pin paid" style="left:40px;top:380px"></div>
+      <div class="me" style="left:150px;top:400px"></div>
+      <div class="ptop"><span>👑 TRONUL</span><span style="color:var(--free)">● Gratuit</span><span>🕒 Deschis</span></div>
+      <div class="pcard"><b>🚽 Toaletă · Parcul Cișmigiu</b><div style="color:var(--gold);font-weight:700">🚨 Cel mai apropiat tron</div><div style="color:var(--muted)">📍 180 m · ~3 min pe jos — <i>E la doi pași, ține-te!</i></div><div class="badges"><span class="f">🆓 Gratuit</span><span>🕒 Deschis acum</span><span>♿ Accesibil</span><span>👶</span></div><div style="color:var(--muted)">✨ Curată & funcțională · acum 12 min · LIVE · 👑👑👑👑</div></div>
+      <div class="purg">🚨 URGENȚĂ!<small>du-mă la cel mai apropiat tron</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="n" id="sTotal">…</div><div class="l" data-ro="toalete pe hartă" data-en="toilets on the map">toalete pe hartă</div></div>
+  <div class="stat"><div class="n" id="sFree" style="color:var(--free)">…</div><div class="l" data-ro="gratuite" data-en="free">gratuite</div></div>
+  <div class="stat"><div class="n" id="sPaid" style="color:var(--paid)">…</div><div class="l" data-ro="cu plată" data-en="paid">cu plată</div></div>
+  <div class="stat"><div class="n" id="sCounties">…</div><div class="l" data-ro="județe acoperite" data-en="counties covered">județe acoperite</div></div>
+</div>
+
+<div class="quote" id="quote">„Nevoia te învață. Noi te ducem.”</div>
+
+<h2 id="cum"><small data-ro="Cum merge" data-en="How it works">Cum merge</small><span data-ro="Trei secunde între „trebuie” și „știu unde”" data-en="Three seconds between “I need” and “I know where”">Trei secunde între „trebuie” și „știu unde”</span></h2>
+<div class="steps">
+  <div class="step"><div><b data-ro="Apeși URGENȚĂ" data-en="Press EMERGENCY">Apeși URGENȚĂ</b><span data-ro="Aplicația îți ia poziția (doar pe telefon, nu pleacă nicăieri), caută cel mai apropiat tron deschis acum și îți arată distanța, minutele pe jos și drumul." data-en="The app takes your position (on the phone only, it never leaves), finds the nearest throne open right now and shows distance, walking minutes and the way.">Aplicația îți ia poziția (doar pe telefon, nu pleacă nicăieri), caută cel mai apropiat tron deschis acum și îți arată distanța, minutele pe jos și drumul.</span></div></div>
+  <div class="step"><div><b data-ro="Vezi ce te așteaptă" data-en="See what awaits">Vezi ce te așteaptă</b><span data-ro="Gratuit sau cu plată (și cât), accesibil cu scaunul rulant, masă de înfășat, program, în incinta unui mall sau a unei benzinării, doar pentru clienți — plus ce au raportat ultimii vizitatori: curată, fără hârtie, coadă, închisă." data-en="Free or paid (and how much), wheelchair accessible, changing table, hours, inside a mall or fuel station, customers only — plus what the last visitors reported: clean, no paper, queue, closed.">Gratuit sau cu plată (și cât), accesibil cu scaunul rulant, masă de înfășat, program, în incinta unui mall sau a unei benzinării, doar pentru clienți — plus ce au raportat ultimii vizitatori: curată, fără hârtie, coadă, închisă.</span></div></div>
+  <div class="step"><div><b data-ro="Navighezi" data-en="Navigate">Navighezi</b><span data-ro="Un buton te duce în Google Maps, Waze sau Apple Maps, pe jos. Pe hartă, o linie aurie îți arată direcția." data-en="One button opens Google Maps, Waze or Apple Maps on foot. On the map, a golden line shows the direction.">Un buton te duce în Google Maps, Waze sau Apple Maps, pe jos. Pe hartă, o linie aurie îți arată direcția.</span></div></div>
+  <div class="step"><div><b data-ro="Lași o vorbă pentru următorul" data-en="Leave a word for the next one">Lași o vorbă pentru următorul</b><span data-ro="„Curată”, „murdară”, „fără hârtie”, „coadă”, „închisă”, „nu mai există”, „acum e cu plată”. Anonim, fără cont. Scorul de curățenie se măsoară în coroane 👑." data-en="“Clean”, “dirty”, “no paper”, “queue”, “closed”, “gone”, “now paid”. Anonymous, no account. Cleanliness is scored in crowns 👑.">„Curată”, „murdară”, „fără hârtie”, „coadă”, „închisă”, „nu mai există”, „acum e cu plată”. Anonim, fără cont. Scorul de curățenie se măsoară în coroane 👑.</span></div></div>
+</div>
+<div class="legend"><span><i style="background:var(--free)"></i><span data-ro="gratuit" data-en="free">gratuit</span></span><span><i style="background:var(--paid)"></i><span data-ro="cu plată" data-en="paid">cu plată</span></span><span><i style="background:#8a9bb8"></i><span data-ro="plată necunoscută" data-en="fee unknown">plată necunoscută</span></span><span><i style="background:#ff8a5c"></i><span data-ro="raportată murdară" data-en="reported dirty">raportată murdară</span></span><span><i style="background:#ff5a6a"></i><span data-ro="raportată închisă" data-en="reported closed">raportată închisă</span></span></div>
+
+<h2><small data-ro="De ce TRONUL" data-en="Why TRONUL">De ce TRONUL</small><span data-ro="Făcut pentru momentul în care nu ai timp de aplicații" data-en="Built for the moment you have no time for apps">Făcut pentru momentul în care nu ai timp de aplicații</span></h2>
+<div class="cards">
+  <div class="card"><div class="ic">🚨</div><h3 data-ro="Un singur buton" data-en="One button">Un singur buton</h3><p data-ro="URGENȚĂ e mare, roșu și pulsează. Nu meniuri, nu conturi, nu „acceptă termenii”. Există și ca scurtătură pe ecranul principal." data-en="EMERGENCY is big, red and pulsing. No menus, no accounts, no “accept the terms”. It is also a home-screen shortcut.">URGENȚĂ e mare, roșu și pulsează. Nu meniuri, nu conturi, nu „acceptă termenii”. Există și ca scurtătură pe ecranul principal.</p></div>
+  <div class="card"><div class="ic">🆓💰</div><h3 data-ro="Gratuit sau cu plată" data-en="Free or paid">Gratuit sau cu plată</h3><p data-ro="Filtrezi după ce ai în buzunar. La cele cu plată vezi și tariful, când e cunoscut. Dacă s-a schimbat, un raport îl corectează." data-en="Filter by what is in your pocket. Paid ones show the price when known. If it changed, one report fixes it.">Filtrezi după ce ai în buzunar. La cele cu plată vezi și tariful, când e cunoscut. Dacă s-a schimbat, un raport îl corectează.</p></div>
+  <div class="card"><div class="ic">♿👶</div><h3 data-ro="Pentru toată lumea" data-en="For everyone">Pentru toată lumea</h3><p data-ro="Filtre pentru acces cu scaunul rulant și masă de înfășat. Text mare, contrast ridicat, fără animații — la un clic în setări." data-en="Filters for wheelchair access and changing tables. Large text, high contrast, no animations — one click in settings.">Filtre pentru acces cu scaunul rulant și masă de înfășat. Text mare, contrast ridicat, fără animații — la un clic în setări.</p></div>
+  <div class="card"><div class="ic">🕒</div><h3 data-ro="Deschis acum" data-en="Open now">Deschis acum</h3><p data-ro="Programul din OpenStreetMap e interpretat pe loc: nu te trimitem la o poartă încuiată. Filtru pentru non-stop." data-en="OpenStreetMap hours are interpreted on the spot: we won't send you to a locked gate. 24/7 filter included.">Programul din OpenStreetMap e interpretat pe loc: nu te trimitem la o poartă încuiată. Filtru pentru non-stop.</p></div>
+  <div class="card"><div class="ic">🏬⛽</div><h3 data-ro="Și cele din incinte" data-en="Venues too">Și cele din incinte</h3><p data-ro="Malluri, benzinării, gări, biblioteci, cafenele care au toaletă: apar cu contur punctat, cu mențiunea „pentru clienți” când e cazul." data-en="Malls, fuel stations, train stations, libraries, cafés with a toilet: shown with a dotted ring, marked “customers only” where it applies.">Malluri, benzinării, gări, biblioteci, cafenele care au toaletă: apar cu contur punctat, cu mențiunea „pentru clienți” când e cazul.</p></div>
+  <div class="card"><div class="ic">🔐</div><h3 data-ro="Zero urmărire" data-en="Zero tracking">Zero urmărire</h3><p data-ro="Poziția rămâne pe telefon. Rapoartele pleacă anonim, cu o cheie nouă de fiecare dată, prin relee publice — nu avem un server care să știe cine ești. Nici nu vrem." data-en="Your position stays on the phone. Reports go out anonymously, with a fresh key each time, over public relays — we have no server that knows who you are. Nor do we want one.">Poziția rămâne pe telefon. Rapoartele pleacă anonim, cu o cheie nouă de fiecare dată, prin relee publice — nu avem un server care să știe cine ești. Nici nu vrem.</p></div>
+  <div class="card"><div class="ic">➕</div><h3 data-ro="Adaugă un tron" data-en="Add a throne">Adaugă un tron</h3><p data-ro="Lipsește una? Pune 🚽 pe hartă exact unde e. Apare pentru toți după ce încă o persoană o confirmă — apoi o ducem și în OpenStreetMap." data-en="One missing? Drop 🚽 on the map exactly where it is. It appears for everyone once another person confirms — then we carry it into OpenStreetMap.">Lipsește una? Pune 🚽 pe hartă exact unde e. Apare pentru toți după ce încă o persoană o confirmă — apoi o ducem și în OpenStreetMap.</p></div>
+  <div class="card"><div class="ic">📴</div><h3 data-ro="Merge offline" data-en="Works offline">Merge offline</h3><p data-ro="Harta toaletelor din județele vizitate rămâne în telefon. Fără semnal în pasaj? Tronul tot apare." data-en="The toilets of the counties you visited stay on the phone. No signal in the underpass? The throne still shows.">Harta toaletelor din județele vizitate rămâne în telefon. Fără semnal în pasaj? Tronul tot apare.</p></div>
+</div>
+
+<h2 id="orase"><small data-ro="Acoperire" data-en="Coverage">Acoperire</small><span data-ro="Începem cu Bucureștiul, continuăm cu toată România" data-en="Starting with Bucharest, continuing across Romania">Începem cu Bucureștiul, continuăm cu toată România</span></h2>
+<p style="color:var(--muted)" data-ro="Datele de bază vin zilnic din OpenStreetMap, județ cu județ. Unde harta e săracă, oamenii o îmbogățesc: fiecare tron adăugat și confirmat e o bucățică de oraș mai civilizată. Sari direct la:" data-en="Base data comes daily from OpenStreetMap, county by county. Where the map is thin, people enrich it: every added and confirmed throne is a slightly more civilised piece of town. Jump straight to:">Datele de bază vin zilnic din OpenStreetMap, județ cu județ. Unde harta e săracă, oamenii o îmbogățesc: fiecare tron adăugat și confirmat e o bucățică de oraș mai civilizată. Sari direct la:</p>
+<div class="cities">
+  <a href="app/?lat=44.4361&lon=26.1027&z=14">București</a><a href="app/?lat=46.7712&lon=23.6236&z=14">Cluj-Napoca</a><a href="app/?lat=45.7489&lon=21.2087&z=14">Timișoara</a><a href="app/?lat=47.1585&lon=27.6014&z=14">Iași</a><a href="app/?lat=44.1733&lon=28.6383&z=14">Constanța</a><a href="app/?lat=45.6427&lon=25.5887&z=14">Brașov</a><a href="app/?lat=44.3302&lon=23.7949&z=14">Craiova</a><a href="app/?lat=45.4353&lon=28.0080&z=14">Galați</a><a href="app/?lat=47.0722&lon=21.9211&z=14">Oradea</a><a href="app/?lat=45.7983&lon=24.1256&z=14">Sibiu</a><a href="app/?lat=44.9286&lon=26.0300&z=14">Ploiești</a><a href="app/?lat=46.5670&lon=26.9146&z=14">Bacău</a><a href="app/?lat=45.1500&lon=26.0400&z=14">Vălenii de Munte</a><a href="app/?lat=44.4600&lon=26.5100&z=14">Fundulea</a><a href="app/?lat=44.9600&lon=24.9400&z=14">Mioveni</a>
+</div>
+
+<h2><small data-ro="Pentru dezvoltatori" data-en="For developers">Pentru dezvoltatori</small><span data-ro="Un fișier HTML, un server fără dependențe, date deschise" data-en="One HTML file, a zero-dependency server, open data">Un fișier HTML, un server fără dependențe, date deschise</span></h2>
+<div class="cards">
+  <div class="card"><div class="ic">📄</div><h3>public/index.html</h3><p data-ro="Aplicația întreagă: hartă Leaflet, filtre, URGENȚĂ, rapoarte prin Nostr, 5 limbi, PWA, accesibilitate, actualizare automată. Se poate deschide și de pe un stick." data-en="The whole app: Leaflet map, filters, EMERGENCY, Nostr reports, 5 languages, PWA, accessibility, auto-update. Opens from a USB stick too.">Aplicația întreagă: hartă Leaflet, filtre, URGENȚĂ, rapoarte prin Nostr, 5 limbi, PWA, accesibilitate, actualizare automată. Se poate deschide și de pe un stick.</p></div>
+  <div class="card"><div class="ic">🖥️</div><h3>server/server.js</h3><p data-ro="Opțional. Node ≥ 24, zero dependențe: rapoarte, SSE live, istoric pe toaletă, rate-limit. <code>TRONUL_DEMO=1</code> pentru date fictive." data-en="Optional. Node ≥ 24, zero dependencies: reports, live SSE, per-toilet history, rate limiting. <code>TRONUL_DEMO=1</code> for demo data.">Opțional. Node ≥ 24, zero dependențe: rapoarte, SSE live, istoric pe toaletă, rate-limit. <code>TRONUL_DEMO=1</code> pentru date fictive.</p></div>
+  <div class="card"><div class="ic">🤖</div><h3>GitHub Actions</h3><p data-ro="Zilnic: toaletele din OpenStreetMap pe județe → <code>app/osm/</code>. Orar: rapoartele de pe releele Nostr → <code>app/reports.json</code>. Totul pe GitHub Pages, fără server." data-en="Daily: OpenStreetMap toilets per county → <code>app/osm/</code>. Hourly: Nostr relay reports → <code>app/reports.json</code>. All on GitHub Pages, serverless.">Zilnic: toaletele din OpenStreetMap pe județe → <code>app/osm/</code>. Orar: rapoartele de pe releele Nostr → <code>app/reports.json</code>. Totul pe GitHub Pages, fără server.</p></div>
+</div>
+<pre><code>git clone https://github.com/chiuta/TRONUL.git && cd TRONUL
+npm test                     # teste (Node ≥ 24)
+npm run demo                 # http://localhost:8787 cu toalete fictive
+npm run fetch-osm            # toaletele reale din OpenStreetMap, pe județe
+docker compose up -d         # sau în container</code></pre>
+
+<h2 id="intrebari"><small data-ro="Întrebări" data-en="Questions">Întrebări</small><span data-ro="Lucruri pe care lumea le întreabă (în grabă)" data-en="Things people ask (in a hurry)">Lucruri pe care lumea le întreabă (în grabă)</span></h2>
+<details><summary data-ro="De unde vin datele?" data-en="Where does the data come from?">De unde vin datele?</summary><p data-ro="Din OpenStreetMap (© contributorii OSM, licență ODbL), actualizate zilnic, plus rapoartele și toaletele adăugate de utilizatori. Dacă vezi o greșeală, apasă „Corectează în OpenStreetMap” și o repari pentru toată lumea." data-en="From OpenStreetMap (© OSM contributors, ODbL), updated daily, plus user reports and user-added toilets. If you spot a mistake, press “Fix in OpenStreetMap” and repair it for everyone.">Din OpenStreetMap (© contributorii OSM, licență ODbL), actualizate zilnic, plus rapoartele și toaletele adăugate de utilizatori. Dacă vezi o greșeală, apasă „Corectează în OpenStreetMap” și o repari pentru toată lumea.</p></details>
+<details><summary data-ro="E chiar gratuit? Unde e capcana?" data-en="Is it really free? Where is the catch?">E chiar gratuit? Unde e capcana?</summary><p data-ro="Nu e nicio capcană. TRONUL e trade-free: fără reclame, fără conturi, fără date de vânzare, cod Apache-2.0. E făcut de un om care crede că la toaletă nu ar trebui să ajungi după ce accepți cookie-uri." data-en="No catch. TRONUL is trade-free: no ads, no accounts, no data for sale, Apache-2.0 code. Made by someone who believes you should not need to accept cookies before reaching a toilet.">Nu e nicio capcană. TRONUL e trade-free: fără reclame, fără conturi, fără date de vânzare, cod Apache-2.0. E făcut de un om care crede că la toaletă nu ar trebui să ajungi după ce accepți cookie-uri.</p></details>
+<details><summary data-ro="Cum mă apără de rapoarte false?" data-en="How does it protect against fake reports?">Cum mă apără de rapoarte false?</summary><p data-ro="Fiecare raport cere o mică dovadă de lucru (câteva secunde de calcul pe telefon), expiră în 6 ore și e doar unul dintre multe: starea afișată e a ultimului raport, dar scorul în coroane vine din toate, cu cele vechi contând mai puțin. O toaletă adăugată apare abia după a doua confirmare." data-en="Each report needs a small proof of work (a few seconds of phone computation), expires in 6 hours and is one among many: the displayed status is the latest report, but the crown score comes from all of them, old ones counting less. An added toilet appears only after a second confirmation.">Fiecare raport cere o mică dovadă de lucru (câteva secunde de calcul pe telefon), expiră în 6 ore și e doar unul dintre multe: starea afișată e a ultimului raport, dar scorul în coroane vine din toate, cu cele vechi contând mai puțin. O toaletă adăugată apare abia după a doua confirmare.</p></details>
+<details><summary data-ro="Merge și în afara României?" data-en="Does it work outside Romania?">Merge și în afara României?</summary><p data-ro="Harta și filtrele, da. Datele automate și rapoartele sunt deocamdată limitate la România — e un proiect pornit de acasă. Codul e deschis: oricine poate ridica un TRONUL pentru țara lui într-o după-amiază." data-en="The map and filters, yes. Automated data and reports are limited to Romania for now — it is a project started at home. The code is open: anyone can raise a TRONUL for their country in an afternoon.">Harta și filtrele, da. Datele automate și rapoartele sunt deocamdată limitate la România — e un proiect pornit de acasă. Codul e deschis: oricine poate ridica un TRONUL pentru țara lui într-o după-amiază.</p></details>
+<details><summary data-ro="De ce „TRONUL”?" data-en="Why “TRONUL”?">De ce „TRONUL”?</summary><p data-ro="Pentru că în română „tron” e și scaunul regelui, și, cu un zâmbet, locul în care toți suntem egali. Un nume pe care îl ții minte când ai nevoie de el și care te face să zâmbești când nu ai." data-en="Because in Romanian “tron” is both the king’s seat and, with a smile, the place where we are all equal. A name you remember when you need it and that makes you smile when you don’t.">Pentru că în română „tron” e și scaunul regelui, și, cu un zâmbet, locul în care toți suntem egali. Un nume pe care îl ții minte când ai nevoie de el și care te face să zâmbești când nu ai.</p></details>
+
+<div class="cta" style="justify-content:center;margin-top:40px">
+  <a class="btn red" href="app/?urgent=1">🚨 <span data-ro="URGENȚĂ" data-en="EMERGENCY">URGENȚĂ</span></a>
+  <a class="btn gold" href="app/">🗺️ <span data-ro="Deschide harta" data-en="Open the map">Deschide harta</span></a>
+</div>
+
+<footer>
+  <div class="cols">
+    <div><b>TRONUL</b> · <span data-ro="fiecare are dreptul la un tron" data-en="everyone deserves a throne">fiecare are dreptul la un tron</span><br>© 2026 Alexio · Apache-2.0 · trade-free<br><a href="https://github.com/chiuta/TRONUL">github.com/chiuta/TRONUL</a></div>
+    <div><span data-ro="Date hartă" data-en="Map data">Date hartă</span>: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL<br><span data-ro="Tile-uri" data-en="Tiles">Tile-uri</span>: openstreetmap.org · Leaflet (BSD-2)</div>
+    <div><a href="README.ro.md">README (RO)</a> · <a href="README.md">README (EN)</a> · <a href="docs/API.md">API</a> · <a href="CHANGELOG.md">Changelog</a><br><span data-ro="Soră cu" data-en="Sister of">Soră cu</span> <a href="https://liber.fediverse.ro">LIBER</a> (parcări libere)</div>
+  </div>
+</footer>
+</div>
+<script>
+'use strict';
+const Q = { ro: ['Nevoia te învață. Noi te ducem.', 'Regele e gol? Nu — regele e la tron.', 'Un tron la timp face cât o coroană.', 'Toți suntem egali în fața tronului.', 'Tronul nu se cere, se găsește.', 'Cine se grăbește, apasă URGENȚĂ.'],
+  en: ['Need is the best teacher. We are the best guide.', 'Is the king naked? No — the king is on the throne.', 'A throne in time saves the crown.', 'We are all equal before the throne.', 'Hurry? Press EMERGENCY.'] };
+let lang = (new URLSearchParams(location.search).get('lang') || localStorage.getItem('tronul.site.lang') || navigator.language || 'ro').slice(0, 2);
+if (!Q[lang]) lang = 'ro';
+function apply() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-ro]').forEach(el => { el.innerHTML = el.dataset[lang] || el.dataset.ro; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  document.title = lang === 'en' ? 'TRONUL — everyone deserves a throne 🚽👑' : 'TRONUL — fiecare are dreptul la un tron 🚽👑';
+  quote();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem('tronul.site.lang', lang); apply(); });
+let qi = 0;
+function quote() { const q = Q[lang]; document.getElementById('quote').textContent = '„' + q[qi++ % q.length] + '”'; }
+setInterval(quote, 6000);
+apply();
+fetch('app/osm/index.json', { cache: 'no-cache' }).then(r => r.json()).then(i => {
+  const f = Object.keys(i.files || {}).length, fmt = n => n.toLocaleString(lang === 'en' ? 'en-GB' : 'ro-RO');
+  document.getElementById('sTotal').textContent = i.total ? fmt(i.total) : '—';
+  document.getElementById('sFree').textContent = i.total ? fmt(i.free) : '—';
+  document.getElementById('sPaid').textContent = i.total ? fmt(i.paid) : '—';
+  document.getElementById('sCounties').textContent = f ? `${f}/42` : '—';
+}).catch(() => { for (const id of ['sTotal', 'sFree', 'sPaid', 'sCounties']) document.getElementById(id).textContent = '—'; });
+</script>
+</body>
+</html>

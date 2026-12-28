@@ -1,0 +1,35 @@
+# TRONUL — unitate systemd
+#   useradd --system --home /opt/tronul --shell /usr/sbin/nologin tronul
+#   git clone https://github.com/chiuta/TRONUL.git /opt/tronul
+#   mkdir -p /var/lib/tronul && chown tronul:tronul /var/lib/tronul
+#   cp /opt/tronul/deploy/tronul.env.example /etc/tronul.env
+#   cp /opt/tronul/deploy/tronul.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now tronul
+[Unit]
+Description=TRONUL — map of public toilets with community reports (Node.js server + PWA)
+Documentation=https://github.com/chiuta/TRONUL
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tronul
+Group=tronul
+WorkingDirectory=/opt/tronul
+EnvironmentFile=-/etc/tronul.env
+Environment=NODE_ENV=production
+Environment=PORT=8787
+Environment=HOST=127.0.0.1
+Environment=TRONUL_DATA=/var/lib/tronul/tronul-data.json
+ExecStart=/usr/bin/node /opt/tronul/server/server.js
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tronul
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
