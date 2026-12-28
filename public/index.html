@@ -199,7 +199,7 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 /* ===================== i18n ===================== */
 const I18N = {
 ro:{f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
@@ -342,13 +342,13 @@ const map = L.map('map', { zoomControl: false, attributionControl: true, preferC
 if (url.searchParams.get('lat') && url.searchParams.get('lon')) map.setView([+url.searchParams.get('lat'), +url.searchParams.get('lon')], +url.searchParams.get('z') || 15);
 else map.fitBounds(RO);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · TRONUL' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://overturemaps.org">Overture</a> · TRONUL' }).addTo(map);
 const renderer = L.canvas({ padding: .5 });
 const layer = L.layerGroup().addTo(map);
 let meMarker = null, targetMarker = null, lineToTarget = null, myPos = store.get('me', null);
 
 /* ===================== date ===================== */
-const DATA = { index: null, counties: {}, loading: {}, reports: {}, added: [], surse: [], pending: store.get('pending', []), live: {} };
+const DATA = { index: null, counties: {}, loading: {}, reports: {}, added: [], surse: [], extra: [], pending: store.get('pending', []), live: {} };
 let SERVER = store.get('server', '') || (url.searchParams.get('server') || '');
 let serverMode = false;
 applyLang();
@@ -371,6 +371,9 @@ async function loadIndex() {
   try { const r = await (await fetch('reports.json', { cache: 'no-cache' })).json(); for (const [id, v] of Object.entries(r.toilets || {})) DATA.reports[id] = { ...v, id }; DATA.added = r.added || []; } catch {}
   try { DATA.surse = (await (await fetch('surse.json', { cache: 'no-cache' })).json()).p || []; } catch {}
 }
+async function loadExtra() {
+  try { DATA.extra = (await (await fetch('overture.json', { cache: 'no-cache' })).json()).p || []; renderSoon(); } catch {}
+}
 async function loadCounty(c) {
   if (DATA.counties[c] || DATA.loading[c]) return;
   DATA.loading[c] = true;
@@ -388,7 +391,7 @@ function visibleToilets() {
       if (!DATA.counties[c]) { loadCounty(c); continue; }
       list.push(...DATA.counties[c]);
     }
-    list.push(...DATA.added, ...DATA.surse);
+    list.push(...DATA.added, ...DATA.surse, ...DATA.extra);
   }
   list = list.concat(DATA.pending.map(p => [p.lat, p.lon, p.id, p.name, p.fee, -1, 0, '', '', '', 0, 'pending']));
   return list.filter(x => x[0] >= s && x[0] <= n && x[1] >= w && x[1] <= e);
@@ -600,7 +603,7 @@ function showSheet(x, fromUrgent = false) {
       <a class="btn small" href="${waze}" target="_blank" rel="noopener">Waze</a>
       <a class="btn small" href="${apple}" target="_blank" rel="noopener">Apple</a>
       <a class="btn small" href="${geo}">geo:</a>
-      ${!isAdded && !isDemo && !pending && !isSursa ? `<a class="btn small" href="${osm}" target="_blank" rel="noopener">OSM</a>` : ''}
+      ${!isAdded && !isDemo && !pending && !isSursa && !x[2].startsWith('sov_') ? `<a class="btn small" href="${osm}" target="_blank" rel="noopener">OSM</a>` : ''}
     </div>
     <h3>${t('report')}</h3>
     <div class="rep">${reps}${feeReps}${isAdded ? `<button data-rep="confirm"><span>✅</span>${t('confirm')}</button>` : ''}</div>
@@ -712,7 +715,7 @@ function locate(cb, silent = false) {
 document.getElementById('btnLocate').onclick = () => locate(pos => map.setView(pos, Math.max(map.getZoom(), 16)));
 function candidates() {
   // toate toaletele încărcate (nu doar cele vizibile), fără cele dispărute/închise acum
-  let all = serverMode ? serverList : Object.values(DATA.counties).flat().concat(DATA.added, DATA.surse);
+  let all = serverMode ? serverList : Object.values(DATA.counties).flat().concat(DATA.added, DATA.surse, DATA.extra);
   all = all.concat(DATA.pending.map(p => [p.lat, p.lon, p.id, p.name, p.fee, -1, 0, '', '', '', 0, 'pending']));
   return all.filter(x => { const r = repOf(x); if (r?.gone) return false; if (r?.s === 'closed' && Date.now() - r.t < 6 * 3600e3) return false; if (isOpen(x[7]) === false) return false; return passes(x) || (!filters.has('free') && !filters.has('paid')); });
 }
@@ -803,6 +806,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); body.
 (async () => {
   await detectServer();
   await loadIndex();
+  loadExtra();
   if (serverMode) await fetchServer(); else render();
   if (myPos) setMe(myPos[0], myPos[1]);
   const tid = url.searchParams.get('t');

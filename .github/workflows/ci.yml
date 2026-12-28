@@ -137,6 +137,12 @@ jobs:
       - name: Surse publice oficiale (API Sector 1 + listă curată) → surse.json
         run: node tools/fetch-surse.mjs _pages/app || echo "::warning::surse.json nu a putut fi regenerat; rămâne copia din repo."
 
+      - name: Locuri din Overture Maps → overture.json
+        run: |
+          python3 test/overture_test.py
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q duckdb
+          /tmp/venv/bin/python tools/fetch-overture.py _pages/app || echo "::warning::Fără date noi din Overture."
+
       - name: Rapoarte de pe releele Nostr → reports.json
         run: node tools/aggregate.mjs .tronul-state/state.json _pages/app/reports.json || echo "::warning::Agregarea rapoartelor a eșuat."
 

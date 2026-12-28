@@ -2,6 +2,10 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.4.0 — 2026-12-28
+- Strat Overture Maps (benzinării, mall-uri, lanțuri fast-food, toalete publice), fără dubluri cu OpenStreetMap.
+- docs/CERERE-544.md: model de cerere pentru listele primăriilor.
+
 ## 1.3.0 — 2026-12-28
 - Harta pornește pe toată România; punctele se grupează după nivelul de zoom (inel colorat: gratuit / cu plată / necunoscut).
 - Surse noi din OpenStreetMap: popasuri și spații de servicii, piețe, orice loc notat cu toalete.

@@ -31,3 +31,6 @@ NIP-01, NIP-13 and NIP-40 with BIP-340 Schnorr signatures; no third-party code.
 The server (server/) has no third-party runtime dependencies.
 
 TRONUL is a sister project of LIBER (https://liber.fediverse.ro), by the same author.
+
+Overture Maps places © Overture Maps Foundation (https://overturemaps.org) — CDLA-Permissive-2.0 / Apache-2.0 / CC0.
+Filtrate și deduplicate de TRONUL.
