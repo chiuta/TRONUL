@@ -9,7 +9,7 @@
 TRONUL este o aplicație comunitară care îți arată **toaletele publice** din jur — **gratuite și cu
 plată**, accesibile cu scaunul rulant, cu masă de înfășat, deschise acum — și te duce la cea mai
 apropiată cu un singur buton: **URGENȚĂ**. Pornește din **București** și se întinde treptat pe tot
-teritoriul României, județ cu județ. E sora aplicației [LIBER](https://liber.fediverse.ro) (locuri de
+teritoriul României, județ cu județ, iar din 1.6.0 acoperă tot Spațiul Economic European și Elveția. E sora aplicației [LIBER](https://liber.fediverse.ro) (locuri de
 parcare libere), construită pe aceeași filosofie: fără conturi, fără reclame, fără urmărire.
 
 Aplicație: **https://tronul.fediverse.ro/app/** · Prezentare: **https://tronul.fediverse.ro**
@@ -19,7 +19,7 @@ Este alcătuită din părți care merg și separat:
 - **`public/index.html`** — o aplicație web progresivă (PWA) într-un singur fișier: hartă, filtre
   (gratuit / cu plată / deschis acum / accesibil / masă de înfășat / doar publice / non-stop), butonul
   **URGENȚĂ**, fișa fiecărei toalete cu navigare (Google Maps, Waze, Apple Maps, `geo:`), rapoarte
-  anonime, „Adaugă un tron”, 5 limbi (română, engleză, maghiară, germană, franceză), panou de
+  anonime, „Adaugă un tron”, 26 de limbi, panou de
   accesibilitate, temă deschisă/închisă, actualizare automată, funcționare offline.
 - **`public/nostr.js`** — transportul rapoartelor **fără server**: relee publice Nostr, cheie nouă la
   fiecare raport, dovadă de lucru, expirare 6 h (NIP-01/13/40, Schnorr BIP-340, zero dependențe).

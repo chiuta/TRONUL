@@ -64,7 +64,8 @@ function leadingZeros(h) { let n = 0; for (const c of h) { const v = parseInt(c,
 
 /* id-ul unei toalete adăugate de utilizatori: derivat din poziție, ca două telefoane să vorbească despre același loc */
 const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
-const inRomania = (la, lo) => la >= 43.5 && la <= 48.4 && lo >= 20.2 && lo <= 29.8;
+/* SEE + Elveția: Europa continentală și insulele ei, Canare, Madeira, Azore */
+const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13);
 
 /* cheie nouă pentru fiecare raport: rapoartele aceluiași telefon nu pot fi legate între ele */
 async function makeEvent(data, now = Math.floor(Date.now() / 1000)) {
@@ -88,11 +89,11 @@ async function readEvent(ev, now = Math.floor(Date.now() / 1000)) {
     let out;
     if (d.k === 'new') {
       const la = Number(d.la), lo = Number(d.lo);
-      if (!Number.isFinite(la) || !Number.isFinite(lo) || !inRomania(la, lo)) return null;
+      if (!Number.isFinite(la) || !Number.isFinite(lo) || !inArea(la, lo)) return null;
       const name = String(d.n || '').replace(/[<>&"'`]/g, '').trim().slice(0, 40);
       out = { id: ev.id, t: ev.created_at * 1000, type: 'new', toilet: newId(la, lo), lat: +la.toFixed(5), lon: +lo.toFixed(5), fee: d.f ? 1 : 0, name };
     } else {
-      if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(d.i)) return null;
+      if (!/^(n|w|r)\d{1,12}$|^x-?\d{1,7}_-?\d{1,7}$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(d.i)) return null;
       out = { id: ev.id, t: ev.created_at * 1000, type: d.k, toilet: d.i };
     }
     if (!await schnorrVerify(ev.sig, unhex(ev.id), ev.pubkey)) return null;
@@ -135,5 +136,5 @@ function connect({ relays = RELAYS, onReport, onStatus = () => {} }) {
     close() { stopped = true; for (const ws of socks.values()) ws.close(); }
   };
 }
-globalThis.TronulNostr = { RELAYS, KIND, TAG, POW, TTL, TYPES, newId, inRomania, schnorrSign, schnorrVerify, makeEvent, readEvent, eventId, connect, hex, unhex };
+globalThis.TronulNostr = { RELAYS, KIND, TAG, POW, TTL, TYPES, newId, inArea, schnorrSign, schnorrVerify, makeEvent, readEvent, eventId, connect, hex, unhex };
 })();

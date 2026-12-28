@@ -24,12 +24,12 @@ test('eveniment de raport: dovadă de lucru, expirare, citire', async () => {
   assert.equal(r.type, 'ok'); assert.equal(r.toilet, 'n123456');
 });
 
-test('toaletă nouă: id derivat din poziție, nume curățat, doar în România', async () => {
+test('toaletă nouă: id derivat din poziție, nume curățat, doar în SEE și Elveția', async () => {
   const ev = await N.makeEvent({ k: 'new', la: 44.43612, lo: 26.10273, f: 1, n: 'WC <b>Parc</b>' });
   const r = await N.readEvent(ev);
   assert.equal(r.type, 'new'); assert.equal(r.toilet, N.newId(44.43612, 26.10273));
   assert.equal(r.fee, 1); assert.equal(r.name, 'WC bParc/b');
-  const far = await N.makeEvent({ k: 'new', la: 48.85, lo: 2.35 });
+  const far = await N.makeEvent({ k: 'new', la: 40.71, lo: -74.0 });
   assert.equal(await N.readEvent(far), null);
 });
 

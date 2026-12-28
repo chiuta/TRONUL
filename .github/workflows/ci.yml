@@ -126,13 +126,15 @@ jobs:
           key: tronul-state-${{ github.run_id }}
           restore-keys: tronul-state-
 
-      - name: Toalete din OpenStreetMap (pe județe, treptat)
+      - name: Toalete din OpenStreetMap (pe județe și regiuni, treptat)
         env:
-          TRONUL_BUDGET_MIN: '14'
+          # restul Europei se descarcă doar la rularea zilnică sau manuală; celelalte rulări țin doar România la zi
+          TRONUL_EUROPE: ${{ (github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
+          TRONUL_BUDGET_MIN: ${{ (github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '30' || '14' }}
         run: |
           node tools/fetch-osm.mjs .tronul-state/osm || echo "::warning::Fără date noi din OpenStreetMap."
           mkdir -p _pages/app/osm && cp .tronul-state/osm/*.json _pages/app/osm/ 2>/dev/null || true
-          node -e 'try{const i=require("./_pages/app/osm/index.json");console.log("județe:",Object.keys(i.files).length,"toalete:",i.total)}catch{console.log("fără index")}'
+          node -e 'try{const i=require("./_pages/app/osm/index.json");console.log("fișiere:",Object.keys(i.files).length,"toalete:",i.total)}catch{console.log("fără index")}'
 
       - name: Surse publice oficiale (API Sector 1 + listă curată) → surse.json
         run: node tools/fetch-surse.mjs _pages/app || echo "::warning::surse.json nu a putut fi regenerat; rămâne copia din repo."

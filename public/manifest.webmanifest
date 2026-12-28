@@ -1,7 +1,7 @@
 {
   "name": "TRONUL — unde e cea mai apropiată toaletă?",
   "short_name": "TRONUL",
-  "description": "Harta toaletelor publice din România — gratuite și cu plată, accesibile, deschise acum. Fără conturi, fără urmărire.",
+  "description": "Harta toaletelor publice din Europa (SEE și Elveția) — gratuite și cu plată, accesibile, deschise acum. Fără conturi, fără urmărire.",
   "lang": "ro",
   "id": "./tronul",
   "start_url": "./",

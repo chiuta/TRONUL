@@ -2,6 +2,9 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { mkdtempSync, readFileSync, writeFileSync, rmSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 
 test('fetch-osm: toList transformă elementele Overpass în rânduri compacte', async () => {
   const { toList, F } = await import('../tools/fetch-osm.mjs');
@@ -86,4 +89,83 @@ test('fetch-osm: benzinării, mall-uri și fast-food intră ca „probabile”, 
   assert.ok(rows[1][6] & F.PRESUMED); assert.ok(rows[1][6] & F.CUSTOMERS);
   assert.ok(rows[3][6] & F.BATH); assert.ok(!(rows[3][6] & F.PRESUMED));
   assert.equal(venueKind({ amenity: 'restaurant' }), '');
+});
+
+test('fetch-osm: regiunile acoperă cele 30 de țări, cu coduri unice, diferite de județe', async () => {
+  const { COUNTIES, COUNTRIES, REGIONS } = await import('../tools/fetch-osm.mjs');
+  const expected = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE IS LI NO CH';
+  assert.deepEqual(COUNTRIES.map(c => c.cc).sort(), expected.split(' ').sort());
+  const codes = REGIONS.map(r => r.code);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.deepEqual(codes.filter(c => COUNTIES.includes(c)), []);
+  assert.ok(codes.includes('DE-BY')); assert.ok(codes.includes('MT')); assert.ok(codes.includes('ISL'));
+});
+
+test('fetch-osm: în străinătate doar date confirmate, fără nume românești', async () => {
+  const { toList, queryAbroad, F } = await import('../tools/fetch-osm.mjs');
+  const rows = toList([
+    { type: 'node', id: 1, lat: 48.2, lon: 16.3, tags: { amenity: 'toilets', operator: 'MA 48' } },
+    { type: 'node', id: 2, lat: 48.21, lon: 16.3, tags: { amenity: 'fuel', brand: 'OMV' } },
+    { type: 'node', id: 3, lat: 48.22, lon: 16.3, tags: { amenity: 'fuel', brand: 'BP', toilets: 'yes' } },
+    { type: 'node', id: 4, lat: 48.23, lon: 16.3, tags: { amenity: 'public_bath' } },
+  ], { abroad: true });
+  assert.deepEqual(rows.map(r => [r[2], r[3]]), [['n1', ''], ['n3', 'BP'], ['n4', '']]);
+  assert.ok(rows.every(r => !(r[6] & F.PRESUMED)));
+  const q = queryAbroad('area["ISO3166-2"="AT-9"]');
+  assert.ok(!/fuel|highway|aeroway/.test(q)); assert.match(q, /"access"!~"\^\(private\|no\)\$"/);
+});
+
+test('fetch-osm: rulare fără rețea — România întâi, secvențial, date vechi păstrate, index compatibil', async t => {
+  const { run, queue, backoffMs, COUNTIES, REGIONS, FORMAT } = await import('../tools/fetch-osm.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'tronul-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const put = (name, d) => writeFileSync(join(dir, name), JSON.stringify(d));
+  const get = name => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+  const row = (lat, lon, fee) => [lat, lon, 'n1', '', fee, -1, 0, '', '', ''];
+  for (const c of COUNTIES) put(`${c}.json`, { v: FORMAT, at: Date.now(), p: [row(45, 25, 0)] });
+  put('localitati.json', { at: Date.now(), p: [] });
+  put('BG.json', { v: FORMAT, at: 1, p: [row(42, 23, 1), row(44, 25, -1)] });
+
+  const asked = []; let active = 0, max = 0;
+  t.mock.method(console, 'log', () => {}); t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'fetch', async (url, opt) => {
+    if (!opt?.body) return { ok: false, status: 404 };
+    const q = opt.body.get('data'); asked.push(q);
+    max = Math.max(max, ++active); await null; active--;
+    if (q.includes('="BG"')) return { ok: false, status: 429, headers: new Headers({ 'retry-after': '90' }) };
+    return { ok: true, json: async () => ({ elements: [{ type: 'node', id: 7, lat: 47.5, lon: 19, tags: { amenity: 'toilets' } }] }) };
+  });
+  const pauses = [];
+  await run(dir, { budgetMin: 30, pause: async ms => { pauses.push(ms); } });
+
+  assert.equal(max, 1);
+  assert.ok(asked.every(q => !q.includes('"RO-'))); // județele erau proaspete
+  assert.ok(pauses.includes(90_000));
+  assert.equal(get('BG.json').at, 1); // eșec: datele vechi rămân
+  assert.equal(get('HU.json').p.length, 1);
+  const i = get('index.json');
+  assert.equal(i.total, COUNTIES.length + 2 + REGIONS.length - 1);
+  assert.deepEqual(i.files.BG.c, [43, 24]); assert.equal(i.files.BG.cc, 'BG');
+  assert.deepEqual(i.files.B.b, [45, 25, 45, 25]); assert.equal(i.files.B.cc, 'RO');
+  assert.equal(i.files['AT-9'].cc, 'AT');
+  assert.deepEqual(queue(dir).map(j => j.key).sort(), ['BG', 'places-BG']); // doar ce a eșuat mai e de făcut
+
+  const before = asked.length;
+  await run(dir, { europe: false, pause: async () => {} });
+  assert.equal(asked.length, before);
+  assert.equal(backoffMs({ status: 504 }, 3), 120_000);
+  assert.equal(backoffMs({ status: 500 }, 3), 30_000);
+});
+
+test('fetch-osm: coada ia întâi ce lipsește, apoi ce e mai vechi', async t => {
+  const { queue, FORMAT } = await import('../tools/fetch-osm.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'tronul-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'BG.json'), JSON.stringify({ v: FORMAT, at: 5, p: [] }));
+  writeFileSync(join(dir, 'HU.json'), JSON.stringify({ v: FORMAT, at: Date.now(), p: [] }));
+  writeFileSync(join(dir, 'incercari.state'), JSON.stringify({ SK: 10 }));
+  const keys = queue(dir).map(j => j.key);
+  assert.equal(keys[0], 'AT-1');
+  assert.ok(!keys.includes('HU'));
+  assert.deepEqual(keys.slice(-2), ['BG', 'SK']);
 });

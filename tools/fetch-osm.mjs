@@ -1,6 +1,8 @@
 // TRONUL — toaletele publice din OpenStreetMap, câte un fișier pe județ. Apache-2.0 — Alexio.
 // Utilizare: node tools/fetch-osm.mjs <director>   (date © OpenStreetMap, licență ODbL)
 // Reîmprospătează doar județele mai vechi de 20 h, în limita a TRONUL_BUDGET_MIN minute; restul rămân pentru rularea următoare.
+// Apoi, cu timpul rămas (dacă TRONUL_EUROPE nu e „0”), restul SEE și Elveția (tools/regions.json): cele lipsă sau cele mai
+// vechi primele, reîmprospătate după 6 zile. Acolo se iau doar date confirmate (fără locuri „probabile”).
 //
 // Un rând = [lat, lon, id, nume, taxă, scaun rulant, steaguri, program, preț, operator]
 //   taxă:          1 = cu plată, 0 = gratuit, -1 = necunoscut
@@ -13,6 +15,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 // București, Ilfov și împrejurimile primele, apoi restul țării
 export const COUNTIES = 'B IF PH CL AG GR DB IL TR BZ AB AR BC BH BN BR BT BV CJ CS CT CV DJ GJ GL HD HR IS MH MM MS NT OT SB SJ SM SV TL TM VL VN VS'.split(' ');
 export const PUBLISHED = 'https://tronul.fediverse.ro/app/osm/';
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+export const COUNTRIES = JSON.parse(readFileSync(new URL('./regions.json', import.meta.url), 'utf8'));
+// un fișier pe regiune („DE-BY”) sau pe țară („MT”; „ISL”, „HRV”, „GRC” unde codul de 2 litere e al unui județ)
+export const REGIONS = COUNTRIES.flatMap(({ cc, code = cc, split }) => split
+  ? split.map(s => ({ code: `${cc}-${s}`, cc, area: `area["ISO3166-2"="${cc}-${s}"]` }))
+  : [{ code, cc, area: `area["ISO3166-1"="${cc}"]["admin_level"="2"]` }]);
+const EU_TTL = 6 * 86400_000, PLACES_EU = 'localitati-eu.json', TRIES = 'incercari.state';
 const UA = 'TRONUL/1.0 (+https://tronul.fediverse.ro)';
 
 export const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
@@ -59,6 +68,14 @@ function query(c) {
     + 'way(around.p:150)["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway)$"]["name"];out tags geom;';
 }
 
+// în afara României: doar toalete, băi publice și locuri notate cu toilets=yes (fără „probabile” și fără străzi)
+export function queryAbroad(area) {
+  return `[out:json][timeout:180];${area}->.a;`
+    + '(nwr["amenity"="toilets"]["access"!~"^(private|no)$"](area.a);'
+    + 'nwr["toilets"="yes"](area.a);'
+    + 'nwr["amenity"="public_bath"]["access"!~"^(private|no)$"](area.a););out center tags;';
+}
+
 /* indexul segmentelor de stradă pe o grilă, ca să găsim repede strada cea mai apropiată */
 const STEP = .004, K = Math.cos(45.5 * Math.PI / 180);
 function segDist(lat, lon, a, b) {
@@ -70,7 +87,7 @@ const yes = v => v === 'yes' || v === 'designated' || v === 'limited';
 const tri = v => v == null ? -1 : (yes(v) ? 1 : 0);
 const clean = (s, n = 60) => String(s || '').replace(/\s+/g, ' ').replace(/[<>&"'`]/g, '').trim().slice(0, n);
 
-export function toList(elements) {
+export function toList(elements, { abroad = false } = {}) {
   const grid = new Map();
   for (const w of elements) if (w.tags?.highway && w.geometry) for (let i = 1; i < w.geometry.length; i++) {
     const a = w.geometry[i - 1], b = w.geometry[i];
@@ -94,7 +111,7 @@ export function toList(elements) {
     const t = e.tags; if (!t) continue;
     const isBath = t.amenity === 'public_bath';
     const isToilet = t.amenity === 'toilets' || isBath, inside = !isToilet && t.toilets === 'yes';
-    const kind = venueKind(t), presumed = !isToilet && !inside && !!kind;
+    const kind = abroad ? '' : venueKind(t), presumed = !isToilet && !inside && !!kind; // abroad: fără nume românești
     if (!isToilet && !inside && !presumed) continue;
     const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
     if (!lat) continue;
@@ -114,11 +131,11 @@ export function toList(elements) {
     if (isBath) flags |= F.BATH;
     const hours = clean(t.opening_hours, 80);
     if (hours === '24/7') flags |= F.ALLDAY;
-    let name = clean(t.name || t['name:ro']);
+    let name = clean(t.name || (abroad ? '' : t['name:ro']));
     if (presumed || inside) name = name || clean(t.brand) || kind || '';
     if (presumed && kind && !name.toLowerCase().includes(kind.toLowerCase())) name = clean(`${kind} · ${name}`);
-    if (isBath) name = name || 'Baie publică';
-    if (!name) {
+    if (isBath && !abroad) name = name || 'Baie publică';
+    if (!name && !abroad) {
       const street = nearest(lat, lon);
       name = street ? `Toaletă · ${street}` : (t.operator ? `Toaletă · ${clean(t.operator, 40)}` : '');
     }
@@ -127,18 +144,23 @@ export function toList(elements) {
   return out;
 }
 
-async function download(c) {
-  const r = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'User-Agent': UA },
-    body: new URLSearchParams({ data: query(c) }),
-    signal: AbortSignal.timeout(200_000),
-  });
-  if (!r.ok) throw new Error(`Overpass HTTP ${r.status}`);
+async function overpass(q) {
+  const r = await fetch(OVERPASS, { method: 'POST', headers: { 'User-Agent': UA }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(200_000) });
+  if (!r.ok) throw Object.assign(new Error(`Overpass HTTP ${r.status}`), { status: r.status, retryAfter: Number(r.headers?.get('retry-after')) || 0 });
   const j = await r.json();
-  const p = toList(j.elements);
-  if (j.remark || !p.length) throw new Error(`răspuns incomplet: ${j.remark || '0 toalete'}`);
+  if (j.remark) throw new Error(`răspuns incomplet: ${j.remark}`);
+  return j.elements;
+}
+async function download(c) {
+  const p = toList(await overpass(query(c)));
+  if (!p.length) throw new Error('răspuns incomplet: 0 toalete');
   return p;
+}
+
+// pauza după un eșec: 30 s; la 429/504 se dublează cu fiecare eșec consecutiv (maxim 5 min) și respectă Retry-After
+export function backoffMs(e, failures) {
+  if (e.status !== 429 && e.status !== 504) return 30_000;
+  return Math.max((e.retryAfter || 0) * 1000, Math.min(30_000 * 2 ** (failures - 1), 300_000));
 }
 
 /* toate localitățile (orașe, comune, sate), cu județul lor — pentru căutarea după localitate */
@@ -157,10 +179,8 @@ async function places(dir) {
   if (old && Date.now() - old.at < 7 * 86400_000) return;
   const q = '[out:json][timeout:180];area["ISO3166-2"~"^RO-"]->.all;foreach.all->.a(.a out tags;node(area.a)["place"~"^(city|town|village)$"];out;);';
   try {
-    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'User-Agent': UA }, body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(200_000) });
-    if (!r.ok) throw new Error(`Overpass HTTP ${r.status}`);
-    const j = await r.json(), p = toPlaces(j.elements);
-    if (j.remark || p.length < 5000) throw new Error(`răspuns incomplet: ${j.remark || p.length}`);
+    const p = toPlaces(await overpass(q));
+    if (p.length < 5000) throw new Error(`răspuns incomplet: ${p.length}`);
     writeFileSync(file, JSON.stringify({ at: Date.now(), p }));
     console.log(`localități: ${p.length}`);
   } catch (e) { console.error(`localități: ${e.message}`); }
@@ -170,20 +190,64 @@ const sleep = ms => new Promise(res => setTimeout(res, ms));
 const read = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 export function writeIndex(dir) {
   const files = {}; let total = 0, free = 0, paid = 0;
-  for (const c of COUNTIES) {
+  for (const { code: c, cc } of [...COUNTIES.map(code => ({ code, cc: 'RO' })), ...REGIONS]) {
     const d = read(`${dir}/${c}.json`); if (!d?.p?.length) continue;
     const la = d.p.map(x => x[0]), lo = d.p.map(x => x[1]);
-    files[c] = { b: [Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)], n: d.p.length, at: d.at };
+    const mean = a => +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(5);
+    files[c] = { b: [Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)], n: d.p.length, at: d.at, c: [mean(la), mean(lo)], cc };
     total += d.p.length; free += d.p.filter(x => x[4] === 0).length; paid += d.p.filter(x => x[4] === 1).length;
   }
   writeFileSync(`${dir}/index.json`, JSON.stringify({ source: '© OpenStreetMap contributors, ODbL', at: Date.now(), total, free, paid, files }));
   return Object.keys(files).length;
 }
 
-if (process.argv[1]?.endsWith('fetch-osm.mjs')) {
-  const dir = process.argv[2] || 'public/osm';
+async function published(name) {
+  try { const r = await fetch(PUBLISHED + name, { signal: AbortSignal.timeout(60_000) }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+
+// dacă starea din cache s-a pierdut, recuperăm ce e deja publicat (ca să nu dispară de pe site)
+async function restoreAbroad(dir) {
+  const missing = REGIONS.filter(r => !read(`${dir}/${r.code}.json`));
+  const index = missing.length ? await published('index.json') : null;
+  const names = missing.filter(r => index?.files?.[r.code]).map(r => `${r.code}.json`);
+  if (!read(`${dir}/${PLACES_EU}`)) names.push(PLACES_EU);
+  for (const name of names) { const d = await published(name); if (d) writeFileSync(`${dir}/${name}`, JSON.stringify(d)); }
+}
+
+// o țară: orașele ei, în localitati-eu.json = { at: { cc: moment }, p: [[nume, cc, lat, lon]] }
+async function placesAbroad(dir, cc) {
+  const els = await overpass(`[out:json][timeout:180];area["ISO3166-1"="${cc}"]["admin_level"="2"]->.a;node(area.a)["place"~"^(city|town)$"];out;`);
+  const p = els.filter(e => e.tags?.name && e.lat).map(e => [clean(e.tags.name), cc, +e.lat.toFixed(4), +e.lon.toFixed(4)]);
+  const all = read(`${dir}/${PLACES_EU}`) || { at: {}, p: [] };
+  if (!p.length && all.p.some(x => x[1] === cc)) throw new Error('răspuns incomplet: 0 localități');
+  all.at[cc] = Date.now();
+  all.p = all.p.filter(x => x[1] !== cc).concat(p);
+  writeFileSync(`${dir}/${PLACES_EU}`, JSON.stringify(all));
+  console.log(`localități ${cc}: ${p.length}`);
+}
+
+async function regionAbroad(dir, { code, area }) {
+  const p = toList(await overpass(queryAbroad(area)), { abroad: true });
+  const file = `${dir}/${code}.json`;
+  if (!p.length && read(file)?.p?.length) throw new Error('răspuns incomplet: 0 toalete');
+  writeFileSync(file, JSON.stringify({ v: FORMAT, at: Date.now(), p }));
+  console.log(`${code}: ${p.length} toalete`);
+}
+
+// ce e de reîmprospătat în afara României: nedescărcate întâi, apoi după vechime; un eșec trimite elementul la coadă
+export function queue(dir, now = Date.now()) {
+  const tries = read(`${dir}/${TRIES}`) || {}, at = read(`${dir}/${PLACES_EU}`)?.at || {};
+  const jobs = REGIONS.map(r => { const d = read(`${dir}/${r.code}.json`); return { key: r.code, at: d?.v === FORMAT ? d.at : 0, run: () => regionAbroad(dir, r) }; })
+    .concat(COUNTRIES.map(({ cc }) => ({ key: `places-${cc}`, at: at[cc] || 0, run: () => placesAbroad(dir, cc) })));
+  return jobs.filter(j => now - j.at >= EU_TTL)
+    .map(j => ({ ...j, last: Math.max(j.at, tries[j.key] || 0) }))
+    .sort((a, b) => a.last - b.last);
+}
+
+export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } = {}) {
   mkdirSync(dir, { recursive: true });
-  const end = Date.now() + (Number(process.env.TRONUL_BUDGET_MIN) || 12) * 60_000;
+  const end = Date.now() + budgetMin * 60_000;
+  const wait = ms => pause(Math.max(0, Math.min(ms, end - Date.now())));
   let failures = 0;
   await places(dir);
   for (const c of COUNTIES) {
@@ -196,8 +260,29 @@ if (process.argv[1]?.endsWith('fetch-osm.mjs')) {
       const p = await download(c);
       writeFileSync(file, JSON.stringify({ v: FORMAT, at: Date.now(), p }));
       console.log(`${c}: ${p.length} toalete`); failures = 0;
-      await sleep(5000);
-    } catch (e) { console.error(`${c}: ${e.message}`); failures++; await sleep(30_000); }
+      await pause(5000);
+    } catch (e) { console.error(`${c}: ${e.message}`); failures++; await wait(backoffMs(e, failures)); }
   }
-  console.log(`județe disponibile: ${writeIndex(dir)}/${COUNTIES.length}`);
+  await restoreAbroad(dir);
+  if (europe && failures < 5) { // dacă Overpass tocmai ne-a refuzat de 5 ori la rând, nu mai insistăm
+    failures = 0;
+    for (const job of queue(dir)) {
+      if (Date.now() >= end || failures >= 5) break;
+      try { await job.run(); failures = 0; await wait(5000); }
+      catch (e) {
+        console.error(`${job.key}: ${e.message}`); failures++;
+        writeFileSync(`${dir}/${TRIES}`, JSON.stringify({ ...read(`${dir}/${TRIES}`), [job.key]: Date.now() }));
+        await wait(backoffMs(e, failures));
+      }
+    }
+  }
+  const n = writeIndex(dir);
+  console.log(`fișiere disponibile: ${n}/${COUNTIES.length + REGIONS.length} (județe: ${COUNTIES.filter(c => read(`${dir}/${c}.json`)?.p?.length).length}/${COUNTIES.length})`);
+}
+
+if (process.argv[1]?.endsWith('fetch-osm.mjs')) {
+  await run(process.argv[2] || 'public/osm', {
+    budgetMin: Number(process.env.TRONUL_BUDGET_MIN) || 12,
+    europe: process.env.TRONUL_EUROPE !== '0',
+  });
 }

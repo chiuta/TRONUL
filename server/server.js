@@ -40,7 +40,8 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { save(); process
 
 const hashDevice = d => crypto.createHash('sha256').update(String(d || '')).digest('hex').slice(0, 16);
 const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
-const inRomania = (la, lo) => la >= 43.5 && la <= 48.4 && lo >= 20.2 && lo <= 29.8;
+/* SEE + Elveția: Europa continentală și insulele ei, Canare, Madeira, Azore */
+const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13);
 const clean = (s, n = 40) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 function cleanScore(log, now = Date.now()) {
@@ -78,7 +79,7 @@ function report(body, dev) {
   const now = Date.now();
   if (type === 'new') {
     const la = Number(body.lat), lo = Number(body.lon);
-    if (!Number.isFinite(la) || !Number.isFinite(lo) || !inRomania(la, lo)) throw new Error('coordonate invalide');
+    if (!Number.isFinite(la) || !Number.isFinite(lo) || !inArea(la, lo)) throw new Error('coordonate invalide');
     const id = newId(la, lo);
     const a = state.added[id] ||= { lat: +la.toFixed(5), lon: +lo.toFixed(5), fee: body.fee ? 1 : 0, name: clean(body.name), votes: [], devs: [] };
     if (!a.devs.includes(dev)) { a.devs.push(dev); a.votes.push(now); }
@@ -86,7 +87,7 @@ function report(body, dev) {
     dirty = true; return { ok: true, id, votes: a.votes.length, visible: addedList().some(x => x[2] === id) };
   }
   const id = String(body.id || '');
-  if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^demo\d+$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('id invalid');
+  if (!/^(n|w|r)\d{1,12}$|^x-?\d{1,7}_-?\d{1,7}$|^demo\d+$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('id invalid');
   if (type === 'confirm') {
     const a = state.added[id]; if (!a) throw new Error('nimic de confirmat');
     if (!a.devs.includes(dev)) { a.devs.push(dev); a.votes.push(now); dirty = true; }

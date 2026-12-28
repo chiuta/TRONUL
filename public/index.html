@@ -199,12 +199,12 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 /* ===================== i18n ===================== */
 const I18N = {
 ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neverificată',gone_rep:'Semnalată ca dispărută (neverificat)',wc_unknown:'Acces cu scaun rulant necunoscut',f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
  urgent:'Urgență!',urgent_sub:'du-mă la cel mai apropiat tron',w_tag:'Fiecare are dreptul la un tron.',
- w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată România.',
+ w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată Europa.',
  w_2:'Datele vin din OpenStreetMap și de la oamenii care au fost acolo înaintea ta: „curată”, „fără hârtie”, „închisă”. Tu le poți ajuta pe următoarele.',
  w_3:'Fără conturi, fără reclame, fără urmărire. Poziția ta nu pleacă niciodată de pe telefon.',w_go:'Caută-mi un tron',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Mută harta până când 🚽 e exact pe toaletă.',pick_here:'Aici e tronul',pick_me:'Unde sunt eu',cancel:'Renunță',
@@ -225,7 +225,7 @@ ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neveri
  walk_near:'E la doi pași — ține-te!',walk_mid:'Mers vioi și ai ajuns.',walk_far:'O plimbare cu scop.',walk_very:'E departe… poate un taxi?'},
 en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverified source',gone_rep:'Reported gone (unverified)',wc_unknown:'Wheelchair access unknown',f_sure:'Confirmed only',presumed:'Probably has a toilet (unconfirmed)',bath:'Public bath',official:'Official source',source:'source',approx:'position may be approximate — confirm with a report',search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
  urgent:'Emergency!',urgent_sub:'take me to the nearest throne',w_tag:'Everyone deserves a throne.',
- w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing across Romania.',
+ w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing across Europe.',
  w_2:'Data comes from OpenStreetMap and from the people who were there before you: "clean", "no paper", "closed". You can help the next ones.',
  w_3:'No accounts, no ads, no tracking. Your location never leaves your phone.',w_go:'Find me a throne',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Move the map until 🚽 sits exactly on the toilet.',pick_here:'The throne is here',pick_me:'Where I am',cancel:'Cancel',
@@ -246,7 +246,7 @@ en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverifie
  walk_near:'Two steps away — hold on!',walk_mid:'A brisk walk and you are there.',walk_far:'A walk with a purpose.',walk_very:'Far away… maybe a taxi?'},
 hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem ellenőrzött forrás',gone_rep:'Megszűntnek jelentve (nem ellenőrzött)',wc_unknown:'Akadálymentesség ismeretlen',f_sure:'Csak megerősített',presumed:'Valószínűleg van WC (nem megerősített)',bath:'Közfürdő',official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetőleges lehet — erősítsd meg jelentéssel',search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
  urgent:'Vészhelyzet!',urgent_sub:'vigyél a legközelebbi trónhoz',w_tag:'Mindenkinek jár egy trón.',
- w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve egész Romániában.',
+ w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve egész Európában.',
  w_2:'Az adatok az OpenStreetMapből és azoktól származnak, akik előtted jártak ott: „tiszta”, „nincs papír”, „zárva”. Te is segíthetsz a következőknek.',
  w_3:'Nincs fiók, nincs reklám, nincs követés. A helyzeted soha nem hagyja el a telefont.',w_go:'Keress nekem trónt',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Mozgasd a térképet, amíg a 🚽 pontosan a mosdón áll.',pick_here:'Itt a trón',pick_me:'Ahol vagyok',cancel:'Mégse',
@@ -267,7 +267,7 @@ hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem 
  walk_near:'Két lépésre — tarts ki!',walk_mid:'Egy fürge séta és ott vagy.',walk_far:'Céltudatos séta.',walk_very:'Messze van… talán egy taxi?'},
 de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüfte Quelle',gone_rep:'Als nicht mehr vorhanden gemeldet (ungeprüft)',wc_unknown:'Barrierefreiheit unbekannt',f_sure:'Nur bestätigte',presumed:'Vermutlich mit WC (unbestätigt)',bath:'Öffentliches Bad',official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr sein — per Meldung bestätigen',search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
  urgent:'Notfall!',urgent_sub:'bring mich zum nächsten Thron',w_tag:'Jeder hat ein Recht auf einen Thron.',
- w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in ganz Rumänien.',
+ w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in ganz Europa.',
  w_2:'Die Daten kommen aus OpenStreetMap und von Menschen, die vor dir dort waren: „sauber“, „kein Papier“, „geschlossen“. Du kannst den Nächsten helfen.',
  w_3:'Keine Konten, keine Werbung, kein Tracking. Dein Standort verlässt nie dein Telefon.',w_go:'Finde mir einen Thron',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Bewege die Karte, bis 🚽 genau auf der Toilette liegt.',pick_here:'Hier ist der Thron',pick_me:'Wo ich bin',cancel:'Abbrechen',
@@ -288,7 +288,7 @@ de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüft
  walk_near:'Zwei Schritte — halte durch!',walk_mid:'Ein zügiger Spaziergang und du bist da.',walk_far:'Ein Spaziergang mit Ziel.',walk_very:'Weit weg… vielleicht ein Taxi?'},
 fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source non vérifiée',gone_rep:'Signalées disparues (non vérifié)',wc_unknown:'Accès fauteuil inconnu',f_sure:'Confirmées seulement',presumed:'Toilettes probables (non confirmées)',bath:'Bains publics',official:'Source officielle',source:'source',approx:'position possiblement approximative — confirme par un signalement',search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
  urgent:'Urgence !',urgent_sub:'emmène-moi au trône le plus proche',w_tag:'Chacun a droit à un trône.',
- w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans toute la Roumanie.',
+ w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans toute l’Europe.',
  w_2:'Les données viennent d’OpenStreetMap et des gens passés avant toi : « propre », « pas de papier », « fermé ». Tu peux aider les suivants.',
  w_3:'Pas de compte, pas de pub, pas de pistage. Ta position ne quitte jamais ton téléphone.',w_go:'Trouve-moi un trône',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Déplace la carte jusqu’à ce que 🚽 soit exactement sur les toilettes.',pick_here:'Le trône est ici',pick_me:'Où je suis',cancel:'Annuler',
@@ -308,11 +308,18 @@ fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source no
  jokes:['Nécessité fait loi. Nous faisons le chemin.','Le roi est nu ? Non — le roi est sur le trône.','Tous égaux devant le trône.'],
  walk_near:'À deux pas — tiens bon !',walk_mid:'Une marche rapide et tu y es.',walk_far:'Une promenade avec un but.',walk_very:'C’est loin… un taxi, peut-être ?'}
 };
-const LANGS = { ro: 'Română', en: 'English', hu: 'Magyar', de: 'Deutsch', fr: 'Français' };
+const LANGS = { bg: 'Български', cs: 'Čeština', da: 'Dansk', de: 'Deutsch', el: 'Ελληνικά', en: 'English', es: 'Español', et: 'Eesti', fi: 'Suomi', fr: 'Français', ga: 'Gaeilge', hr: 'Hrvatski', hu: 'Magyar', is: 'Íslenska', it: 'Italiano', lt: 'Lietuvių', lv: 'Latviešu', mt: 'Malti', nb: 'Norsk', nl: 'Nederlands', pl: 'Polski', pt: 'Português', ro: 'Română', sk: 'Slovenčina', sl: 'Slovenščina', sv: 'Svenska' };
 const store = { get: (k, d) => { try { const v = localStorage.getItem('tronul.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('tronul.' + k, JSON.stringify(v)); } catch {} } };
 let lang = store.get('lang', (navigator.language || 'ro').slice(0, 2));
-if (!I18N[lang]) lang = 'ro';
-const t = (k, vars = {}) => String((I18N[lang] && I18N[lang][k]) ?? I18N.ro[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
+if (lang === 'no' || lang === 'nn') lang = 'nb';
+if (!LANGS[lang]) lang = 'en';
+/* RO/EN/HU/DE/FR sunt în pagină; restul se descarcă la cerere din i18n/ */
+async function loadLang() {
+  if (I18N[lang]) return;
+  const l = lang;
+  try { const r = await fetch(`i18n/${l}.json`); if (!r.ok) return; I18N[l] = await r.json(); applyLang(); } catch {}
+}
+const t = (k, vars = {}) => String((I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? I18N.ro[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
@@ -336,11 +343,11 @@ applyPrefs();
 /* ===================== harta ===================== */
 const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
 const url = new URL(location.href);
-const RO = [[43.6, 20.3], [48.3, 29.7]];
+const EUROPE = [[36, -10], [70, 31]];
 const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
   ;
 if (url.searchParams.get('lat') && url.searchParams.get('lon')) map.setView([+url.searchParams.get('lat'), +url.searchParams.get('lon')], +url.searchParams.get('z') || 15);
-else map.fitBounds(RO);
+else map.fitBounds(EUROPE);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://overturemaps.org">Overture</a> · TRONUL' }).addTo(map);
 const renderer = L.canvas({ padding: .5 });
@@ -351,7 +358,7 @@ let meMarker = null, targetMarker = null, lineToTarget = null, myPos = store.get
 const DATA = { index: null, counties: {}, loading: {}, reports: {}, added: [], surse: [], extra: [], pending: store.get('pending', []), live: {} };
 let SERVER = store.get('server', '') || (url.searchParams.get('server') || '');
 let serverMode = false;
-applyLang();
+applyLang(); loadLang();
 async function detectServer() {
   // dacă aplicația e servită de server/server.js (sau e setat un server), folosim API-ul lui
   const base = SERVER ? SERVER.replace(/\/$/, '') : '.';
@@ -375,10 +382,12 @@ async function loadExtra() {
   try { DATA.extra = (await (await fetch('overture.json', { cache: 'no-cache' })).json()).p || []; renderSoon(); } catch {}
 }
 async function loadCounty(c) {
-  if (DATA.counties[c] || DATA.loading[c]) return;
-  DATA.loading[c] = true;
-  try { DATA.counties[c] = (await (await fetch(`osm/${c}.json`)).json()).p || []; } catch { DATA.counties[c] = []; }
-  delete DATA.loading[c]; renderSoon();
+  if (DATA.counties[c]) return;
+  DATA.loading[c] ||= (async () => {
+    try { DATA.counties[c] = (await (await fetch(`osm/${c}.json`)).json()).p || []; } catch { DATA.counties[c] = []; }
+    delete DATA.loading[c]; renderSoon();
+  })();
+  return DATA.loading[c];
 }
 let serverList = [], serverFetchTimer = 0;
 function visibleToilets() {
@@ -502,9 +511,34 @@ function addCluster(g) {
     map.setView(b.getCenter(), Math.min(17, Math.max(map.getZoom() + 2, map.getBoundsZoom(b.pad(.2)))));
   }));
 }
+/* la zoom mic, dacă în vedere sunt prea multe puncte, desenăm totalurile din index, fără fișierele */
+function overviewFiles() {
+  if (serverMode || map.getZoom() >= 8) return null;
+  const b = map.getBounds();
+  const files = Object.values(DATA.index?.files || {}).filter(f => !(f.b[2] < b.getSouth() || f.b[0] > b.getNorth() || f.b[3] < b.getWest() || f.b[1] > b.getEast()));
+  return files.reduce((s, f) => s + (f.n || 0), 0) > 15000 ? files : null;
+}
+function renderOverview(files) {
+  const z = map.getZoom(), cells = new Map();
+  let total = 0;
+  for (const f of files) {
+    const c = f.c || [(f.b[0] + f.b[2]) / 2, (f.b[1] + f.b[3]) / 2], p = map.project(c, z), k = Math.floor(p.x / CELL) + '_' + Math.floor(p.y / CELL);
+    let g = cells.get(k); if (!g) cells.set(k, g = { n: 0, lat: 0, lon: 0 });
+    g.n += f.n || 0; g.lat += c[0] * (f.n || 0); g.lon += c[1] * (f.n || 0); total += f.n || 0;
+  }
+  for (const g of cells.values()) {
+    if (!g.n) continue;
+    const size = g.n < 1000 ? 40 : g.n < 10000 ? 48 : 56, at = [g.lat / g.n, g.lon / g.n];
+    const icon = L.divIcon({ className: 'cl', iconSize: [size, size], html: `<div style="background:#8a9bb8"><b>${g.n < 1000 ? g.n : Math.round(g.n / 1000) + 'k'}</b></div>` });
+    layer.addLayer(L.marker(at, { icon, title: String(g.n), alt: String(g.n) }).on('click', () => map.setView(at, Math.min(8, z + 2))));
+  }
+  document.getElementById('stats').textContent = t('stats', { n: total, f: '?', p: '?' }).split(' · ')[0];
+}
 function render() {
-  const list = dropPresumed(visibleToilets()), z = map.getZoom();
   layer.clearLayers(); markers.clear();
+  const over = overviewFiles();
+  if (over) return renderOverview(over);
+  const list = dropPresumed(visibleToilets()), z = map.getZoom();
   let nF = 0, nP = 0, shown = 0;
   const r = z >= 16 ? 9 : z >= 14 ? 7 : z >= 12 ? 5 : 4.5;
   const view = map.getBounds(), cells = new Map();
@@ -742,7 +776,9 @@ function candidates() {
 }
 function urgent() {
   const btn = document.getElementById('urgent'); btn.classList.remove('pulse');
-  locate(pos => {
+  locate(async pos => {
+    const near = Object.entries(DATA.index?.files || {}).filter(([, f]) => pos[0] >= f.b[0] - .1 && pos[0] <= f.b[2] + .1 && pos[1] >= f.b[1] - .1 && pos[1] <= f.b[3] + .1);
+    await Promise.all(near.map(([c]) => loadCounty(c)));
     let best = null, bd = Infinity;
     for (const x of candidates()) { if (x[6] & F.BATH) continue; const r = repOf(x), h = new Date().getHours(), night = h >= 22 || h < 6;
       // un singur raport „închisă/dispărută” doar coboară locul; noaptea, programul necunoscut cântărește mai puțin
@@ -763,7 +799,12 @@ document.getElementById('urgent').onclick = urgent;
 let places = null;
 const q = document.getElementById('q'), sugg = document.getElementById('sugg');
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-async function loadPlaces() { if (places) return; try { places = (await (await fetch('osm/localitati.json')).json()).p || []; } catch { places = []; } }
+let placesLoading = null;
+function loadPlaces() {
+  /* România + orașele din celelalte țări (localitati-eu.json: [nume, țară, lat, lon]) */
+  return placesLoading ||= Promise.all(['osm/localitati.json', 'osm/localitati-eu.json'].map(u => fetch(u).then(r => r.json()).then(j => j.p || []).catch(() => [])))
+    .then(l => { places = l.flat(); if (!places.length) placesLoading = null; });
+}
 q.addEventListener('focus', loadPlaces);
 q.addEventListener('input', async () => {
   await loadPlaces(); const v = norm(q.value.trim()); if (v.length < 2) { sugg.style.display = 'none'; return; }
@@ -791,7 +832,7 @@ document.getElementById('btnSettings').onclick = () => {
     <label class="f" for="sServer">${t('server')}</label><input class="f" id="sServer" placeholder="${t('server_ph')}" value="${esc(store.get('server', ''))}">
     <p class="foot">${t('about')} · v${VERSION} · <a href="https://github.com/chiuta/TRONUL" target="_blank" rel="noopener">GitHub</a> · <a href="../" target="_blank">tronul.fediverse.ro</a></p>`);
   document.getElementById('shClose').onclick = closeSheet;
-  document.querySelectorAll('#sLang button').forEach(b => b.onclick = () => { lang = b.dataset.l; store.set('lang', lang); applyLang(); document.getElementById('btnSettings').click(); render(); });
+  document.querySelectorAll('#sLang button').forEach(b => b.onclick = () => { lang = b.dataset.l; store.set('lang', lang); loadLang().then(() => { applyLang(); document.getElementById('btnSettings').click(); render(); }); });
   document.getElementById('sTheme').onchange = e => { store.set('theme', e.target.checked ? 'light' : 'dark'); applyPrefs(); };
   document.getElementById('sContrast').onchange = e => { store.set('contrast', e.target.checked); applyPrefs(); };
   document.getElementById('sBig').onchange = e => { store.set('big', e.target.checked); applyPrefs(); };
@@ -822,7 +863,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 const welcome = document.getElementById('welcome');
 const URGENT_START = url.searchParams.get('urgent') === '1';
 if (!store.get('seen', false) && !url.searchParams.get('t') && !URGENT_START) { welcome.classList.add('show'); }
-document.getElementById('wLang').onclick = e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; store.set('lang', lang); applyLang(); } };
+document.getElementById('wLang').onclick = e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; store.set('lang', lang); applyLang(); loadLang(); } };
 document.getElementById('wGo').onclick = () => { welcome.classList.remove('show'); store.set('seen', true); locate(() => {}, true); };
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); body.classList.remove('picking'); } });
 

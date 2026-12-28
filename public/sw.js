@@ -4,7 +4,7 @@
  * /api/*, tile-uri OSM și orice altceva: doar rețea (niciodată din cache).
  * La schimbarea versiunii, cache-urile vechi sunt șterse. */
 'use strict';
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const CACHE = 'tronul-' + VERSION + '-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './nostr.js', './icon-192.png', './apple-touch-icon.png', './osm/index.json', './osm/B.json', './reports.json', './surse.json',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];

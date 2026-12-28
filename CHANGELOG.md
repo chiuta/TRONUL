@@ -2,6 +2,12 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.6.0 — 2026-12-29
+- Extindere la Spațiul Economic European și Elveția: toalete din OpenStreetMap pentru încă 30 de țări (se completează în câteva rulări zilnice), căutare de orașe, raportare în toată zona.
+- 26 de limbi (traducerile noi nu au fost încă verificate de vorbitori nativi).
+- Harta pornește pe Europa; la zoom mic arată totaluri pe regiuni fără să descarce datele.
+- În afara României există doar puncte confirmate din OpenStreetMap (fără puncte presupuse și fără stratul Overture).
+
 ## 1.5.0 — 2026-12-28
 - Anti-abuz: praguri noi pentru toalete adăugate, „nu mai există” și „închisă”; moderare; serverul numără adrese IP, nu identificatorul trimis de client.
 - Etichete de sursă corecte; punctele presupuse ascunse lângă cele confirmate; „accesibilitate necunoscută” afișată.

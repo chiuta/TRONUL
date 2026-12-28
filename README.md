@@ -8,7 +8,7 @@
 
 TRONUL is a community app that shows the **public toilets** around you — **free and paid**, wheelchair
 accessible, with changing tables, open right now — and takes you to the nearest one with a single
-button: **EMERGENCY**. It starts in **Bucharest** and grows county by county across Romania. It is the
+button: **EMERGENCY**. It starts in **Bucharest** and covers Romania county by county and, since 1.6.0, the whole EEA and Switzerland. It is the
 sister of [LIBER](https://liber.fediverse.ro) (free parking spots), built on the same philosophy: no
 accounts, no ads, no tracking.
 
@@ -19,13 +19,13 @@ It is made of parts that also work on their own:
 - **`public/index.html`** — a single-file progressive web app (PWA): map, filters (free / paid / open
   now / accessible / changing table / public only / 24-7), the **EMERGENCY** button, a detail sheet per
   toilet with navigation (Google Maps, Waze, Apple Maps, `geo:`), anonymous reports, "Add a throne",
-  5 languages (Romanian, English, Hungarian, German, French), accessibility panel, light/dark theme,
+  26 languages, accessibility panel, light/dark theme,
   auto-update, offline operation.
 - **`public/nostr.js`** — **serverless** report transport: public Nostr relays, fresh key per report,
   proof of work, 6-hour expiry (NIP-01/13/40, BIP-340 Schnorr, zero dependencies).
 - **`tools/fetch-osm.mjs`** — daily download from **OpenStreetMap** of public toilets (`amenity=toilets`)
   and venues with a toilet (`toilets=yes`: malls, fuel stations, train stations, libraries, cafés…),
-  one file per county, with the nearest street name for unnamed ones.
+  one file per county or foreign region, with the nearest street name for unnamed ones.
 - **`tools/fetch-surse.mjs`** — **official public sources** beyond OSM: the Sector 1 city hall API ("Aproape", daily) + a curated list from city halls and press (Bucharest/PMB, Metrorex, Cluj-Napoca, Timișoara, Brașov, Iași), each row with its source — see `docs/SURSE.md`. On the map: golden ring, "Official source" badge.
 - **`tools/aggregate.mjs`** — the "collective memory": hourly aggregation of relay reports into
   `reports.json` (latest status, cleanliness score in crowns 👑, user-added toilets once confirmed).

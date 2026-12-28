@@ -60,7 +60,7 @@ test('toaletă nouă: 3 adrese în 2 zile; schimbarea câmpului „device” nu 
   assert.equal(await get(), undefined); // toate în aceeași zi
   state.added[a.id].votes[0] -= 2 * 86400_000;
   assert.equal((await get())[3], 'WC nou');
-  const abroad = await post({ type: 'new', lat: 48.85, lon: 2.35 }, 'd1');
+  const abroad = await post({ type: 'new', lat: 40.71, lon: -74.0 }, 'd1');
   assert.ok(abroad.error);
 });
 
