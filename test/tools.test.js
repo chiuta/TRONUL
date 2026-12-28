@@ -123,7 +123,7 @@ test('fetch-osm: rulare fără rețea — România întâi, secvențial, date ve
   const get = name => JSON.parse(readFileSync(join(dir, name), 'utf8'));
   const row = (lat, lon, fee) => [lat, lon, 'n1', '', fee, -1, 0, '', '', ''];
   for (const c of COUNTIES) put(`${c}.json`, { v: FORMAT, at: Date.now(), p: [row(45, 25, 0)] });
-  put('localitati.json', { at: Date.now(), p: [] });
+  put('localitati.json', { v: 2, at: Date.now(), p: [] });
   put('BG.json', { v: FORMAT, at: 1, p: [row(42, 23, 1), row(44, 25, -1)] });
 
   const asked = []; let active = 0, max = 0;
@@ -165,7 +165,8 @@ test('fetch-osm: coada ia întâi ce lipsește, apoi ce e mai vechi', async t =>
   writeFileSync(join(dir, 'HU.json'), JSON.stringify({ v: FORMAT, at: Date.now(), p: [] }));
   writeFileSync(join(dir, 'incercari.state'), JSON.stringify({ SK: 10 }));
   const keys = queue(dir).map(j => j.key);
-  assert.equal(keys[0], 'AT-1');
+  assert.ok(keys[0].startsWith('places-')); // localitățile înaintea regiunilor
+  assert.equal(keys.find(k => !k.startsWith('places-')), 'AT-1');
   assert.ok(!keys.includes('HU'));
   assert.deepEqual(keys.slice(-2), ['BG', 'SK']);
 });

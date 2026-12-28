@@ -28,7 +28,7 @@
  "w_foot": "Trade-free · Apache-2.0 · Alexio",
  "pick_hint": "Posouvej mapu, dokud 🚽 nebude přesně na záchodě.",
  "pick_here": "Trůn je tady",
- "pick_me": "Kde jsem",
+ "pick_me": "Moje poloha",
  "cancel": "Zrušit",
  "free": "Zdarma",
  "paid": "Placené",
@@ -75,7 +75,7 @@
  "loc_wait": "Zjišťuji polohu…",
  "add_title": "Přidat trůn",
  "add_name": "Název (nepovinné)",
- "add_name_ph": "např. WC park Herăstrău, severní brána",
+ "add_name_ph": "např. WC Městský park, severní brána",
  "add_fee": "Přístup",
  "add_send": "Odeslat",
  "add_ok": "Odesláno! Na mapě se objeví, až ho potvrdí někdo další.",
@@ -104,7 +104,7 @@
  "pending": "Čeká na potvrzení",
  "demo": "DEMO",
  "jokes": [
-  "Nouze naučí Dalibora housti. My tě naučíme cestu.",
+  "Nouze naučila Dalibora housti. My ti ukážeme cestu.",
   "Je král nahý? Ne — král sedí na trůnu.",
   "Včasný trůn zachrání korunu.",
   "Před trůnem jsme si všichni rovni.",
@@ -113,5 +113,10 @@
  "walk_near": "Je to pár kroků — vydrž!",
  "walk_mid": "Svižnou chůzí jsi tam hned.",
  "walk_far": "Procházka s cílem.",
- "walk_very": "Je to daleko… co třeba taxík?"
+ "walk_very": "Je to daleko… co třeba taxík?",
+ "no_data_here": "Data pro tuto oblast zatím nejsou k dispozici.",
+ "out_area": "Mimo pokrytou oblast (EHP a Švýcarsko).",
+ "map_label": "Mapa",
+ "filters_label": "Filtry",
+ "locate_label": "Kde jsem?"
 }

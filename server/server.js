@@ -41,7 +41,10 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { save(); process
 const hashDevice = d => crypto.createHash('sha256').update(String(d || '')).digest('hex').slice(0, 16);
 const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
 /* SEE + Elveția: Europa continentală și insulele ei, Canare, Madeira, Azore */
-const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13);
+const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13)
+  // regiunile ultraperiferice franceze: Guadelupa, Martinica, Saint-Martin, Guyana, Réunion, Mayotte
+  || (la >= 15.8 && la <= 16.6 && lo >= -61.9 && lo <= -60.9) || (la >= 14.3 && la <= 14.95 && lo >= -61.3 && lo <= -60.75) || (la >= 17.9 && la <= 18.15 && lo >= -63.2 && lo <= -62.9)
+  || (la >= 2 && la <= 5.9 && lo >= -54.7 && lo <= -51.5) || (la >= -21.45 && la <= -20.8 && lo >= 55.15 && lo <= 55.9) || (la >= -13.1 && la <= -12.55 && lo >= 44.95 && lo <= 45.35);
 const clean = (s, n = 40) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 function cleanScore(log, now = Date.now()) {
@@ -53,8 +56,8 @@ function cleanScore(log, now = Date.now()) {
   }
   return good + bad < .3 ? -1 : Math.round(100 * (good + .5) / (good + bad + 1));
 }
-function view(id, now = Date.now()) {
-  const hidden = moderation().has(id);
+function view(id, now = Date.now(), mod = moderation()) {
+  const hidden = mod.has(id);
   const c = state.toilets[id] || (hidden ? { log: [] } : null); if (!c) return null;
   const log = c.log.filter(([t]) => now - t < KEEP_MS);
   const last = [...log].reverse().find(([, k]) => STATUS.includes(k));
@@ -69,9 +72,9 @@ function view(id, now = Date.now()) {
   if (hidden) o.gone = true;
   return o;
 }
-function addedList() {
+function addedList(mod = moderation()) {
   // server: 3 adrese diferite (hash IP), în cel puțin 2 zile
-  return Object.entries(state.added).filter(([id, a]) => !moderation().has(id) && a.devs.length >= 3 && new Set(a.votes.map(t => Math.floor(t / 86400_000))).size >= 2)
+  return Object.entries(state.added).filter(([id, a]) => !mod.has(id) && a.devs.length >= 3 && new Set(a.votes.map(t => Math.floor(t / 86400_000))).size >= 2)
     .map(([id, a]) => [a.lat, a.lon, id, a.name || '', a.fee, -1, 0, '', '', '', a.votes.length]);
 }
 function report(body, dev) {
@@ -115,13 +118,19 @@ if (DEMO) {
   demo = names.map((n, i) => [44.4361 + (Math.sin(i * 1.7) * .006), 26.1027 + (Math.cos(i * 1.3) * .008), 'demo' + i, n + ' (DEMO)', i % 3 === 0 ? 1 : 0, i % 2, i % 2 ? 1 : 0, i % 3 === 1 ? '24/7' : 'Mo-Su 07:00-22:00', i % 3 === 0 ? '2 RON' : '', 'DEMO']);
   console.log('mod DEMO: 6 toalete fictive în centrul Bucureștiului');
 }
-function inBbox(bbox) {
-  const [s, w, n, e] = bbox; let out = [...demo];
+const LIMIT = 20000;
+/* peste limită: eșantion uniform din toate sursele (nu primele fișiere), plus totaluri pe regiuni */
+function inBbox(bbox, mod = moderation(), limit = LIMIT) {
+  const [s, w, n, e] = bbox, out = [...demo], regions = [];
   let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'osm', 'index.json'), 'utf8')).files || {}; } catch {}
-  for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) out.push(...osm(c));
-  for (const f of ['surse.json', 'overture.json']) try { out.push(...(JSON.parse(fs.readFileSync(path.join(PUBLIC, f), 'utf8')).p || [])); } catch {}
-  out.push(...addedList());
-  return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 20000);
+  const add = list => { for (const t of list) out.push(t); };
+  for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) { add(osm(c)); regions.push({ code: c, c: f.c || [(f.b[0] + f.b[2]) / 2, (f.b[1] + f.b[3]) / 2], n: f.n }); }
+  for (const f of ['surse.json', 'surse-eu.json', 'overture.json']) try { add(JSON.parse(fs.readFileSync(path.join(PUBLIC, f), 'utf8')).p || []); } catch {}
+  add(addedList(mod));
+  const hit = out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e);
+  if (hit.length <= limit) return hit;
+  const sample = Array.from({ length: limit }, (_, i) => hit[Math.floor(i * hit.length / limit)]);
+  return Object.assign(sample, { truncated: true, total: hit.length, regions });
 }
 
 /* ---------- SSE ---------- */
@@ -165,9 +174,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/toilets' && req.method === 'GET') {
       const bbox = (url.searchParams.get('bbox') || '').split(',').map(Number);
       if (bbox.length !== 4 || bbox.some(x => !Number.isFinite(x))) return json(res, 400, { error: 'bbox=sud,vest,nord,est' });
-      const list = inBbox(bbox), reports = {};
-      for (const t of list) { const v = view(t[2]); if (v) reports[t[2]] = v; }
-      return json(res, 200, { toilets: list, reports, source: '© OpenStreetMap contributors (ODbL) + rapoarte TRONUL' });
+      const mod = moderation(), list = inBbox(bbox, mod), reports = {}, now = Date.now();
+      for (const t of list) { const v = view(t[2], now, mod); if (v) reports[t[2]] = v; }
+      const aggregate = list.truncated ? { truncated: true, total: list.total, regions: list.regions } : {};
+      return json(res, 200, { toilets: list, reports, ...aggregate, source: '© OpenStreetMap contributors (ODbL) + rapoarte TRONUL' });
     }
     if (p.startsWith('/api/status/') && req.method === 'GET') {
       const v = view(p.slice(12)); return v ? json(res, 200, v) : json(res, 404, { error: 'fără rapoarte' });

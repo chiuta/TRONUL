@@ -163,25 +163,36 @@ export function backoffMs(e, failures) {
   return Math.max((e.retryAfter || 0) * 1000, Math.min(30_000 * 2 ** (failures - 1), 300_000));
 }
 
+/* alte nume după care se caută (ex. „Athens” pentru „Αθήνα”) */
+export const PLACES_FORMAT = 2;
+export function aliases(tags) {
+  const name = clean(tags.name);
+  return [...new Set(['name:en', 'name:ro', 'int_name'].map(k => clean(tags[k])).filter(a => a && a !== name))];
+}
+const placeRow = (e, group) => {
+  const a = aliases(e.tags);
+  return [clean(e.tags.name), group, +e.lat.toFixed(4), +e.lon.toFixed(4), ...(a.length ? [a] : [])];
+};
+
 /* toate localitățile (orașe, comune, sate), cu județul lor — pentru căutarea după localitate */
 export function toPlaces(elements) {
   const out = []; let county = '';
   for (const e of elements) {
     if (e.type === 'area') county = String(e.tags?.['ISO3166-2'] || '').slice(3);
-    else if (e.tags?.name && e.lat) out.push([e.tags.name, county, +e.lat.toFixed(4), +e.lon.toFixed(4)]);
+    else if (e.tags?.name && e.lat) out.push(placeRow(e, county));
   }
   return out;
 }
-async function places(dir) {
+async function places(dir, pause) {
   const file = `${dir}/localitati.json`;
   let old = read(file);
-  if (!old) try { const r = await fetch(PUBLISHED + 'localitati.json'); if (r.ok) { old = await r.json(); writeFileSync(file, JSON.stringify(old)); } } catch {}
-  if (old && Date.now() - old.at < 7 * 86400_000) return;
+  if (!old) { old = await published('localitati.json', pause); if (old) writeFileSync(file, JSON.stringify(old)); }
+  if (old?.v === PLACES_FORMAT && Date.now() - old.at < 7 * 86400_000) return;
   const q = '[out:json][timeout:180];area["ISO3166-2"~"^RO-"]->.all;foreach.all->.a(.a out tags;node(area.a)["place"~"^(city|town|village)$"];out;);';
   try {
     const p = toPlaces(await overpass(q));
     if (p.length < 5000) throw new Error(`răspuns incomplet: ${p.length}`);
-    writeFileSync(file, JSON.stringify({ at: Date.now(), p }));
+    writeFileSync(file, JSON.stringify({ v: PLACES_FORMAT, at: Date.now(), p }));
     console.log(`localități: ${p.length}`);
   } catch (e) { console.error(`localități: ${e.message}`); }
 }
@@ -201,26 +212,47 @@ export function writeIndex(dir) {
   return Object.keys(files).length;
 }
 
-async function published(name) {
-  try { const r = await fetch(PUBLISHED + name, { signal: AbortSignal.timeout(60_000) }); return r.ok ? await r.json() : null; } catch { return null; }
+// fișier deja publicat; 404 = nu există, restul erorilor se reîncearcă
+async function fetchPublished(name, pause = sleep, tries = 3) {
+  let error;
+  for (let i = 0; i < tries; i++) {
+    if (i) await pause(5000 * i);
+    try {
+      const r = await fetch(PUBLISHED + name, { signal: AbortSignal.timeout(60_000) });
+      if (r.ok) return await r.json();
+      if (r.status === 404) return null;
+      error = new Error(`HTTP ${r.status}`);
+    } catch (e) { error = e; }
+  }
+  throw new Error(`${PUBLISHED}${name}: ${error.message}`);
 }
+const published = (name, pause) => fetchPublished(name, pause).catch(e => { console.error(e.message); return null; });
 
 // dacă starea din cache s-a pierdut, recuperăm ce e deja publicat (ca să nu dispară de pe site)
-async function restoreAbroad(dir) {
+async function restoreAbroad(dir, pause) {
   const missing = REGIONS.filter(r => !read(`${dir}/${r.code}.json`));
-  const index = missing.length ? await published('index.json') : null;
+  const index = missing.length ? await published('index.json', pause) : null;
   const names = missing.filter(r => index?.files?.[r.code]).map(r => `${r.code}.json`);
   if (!read(`${dir}/${PLACES_EU}`)) names.push(PLACES_EU);
-  for (const name of names) { const d = await published(name); if (d) writeFileSync(`${dir}/${name}`, JSON.stringify(d)); }
+  for (const name of names) { const d = await published(name, pause); if (d) writeFileSync(`${dir}/${name}`, JSON.stringify(d)); }
+}
+
+// înainte de publicare: toate regiunile din indexul publicat trebuie să existe local (altfel aruncă eroare)
+export async function checkComplete(dir, { pause = sleep } = {}) {
+  const index = await fetchPublished('index.json', pause, 4);
+  const known = new Set([...COUNTIES, ...REGIONS.map(r => r.code)]);
+  const missing = Object.keys(index?.files || {}).filter(c => known.has(c) && !read(`${dir}/${c}.json`)?.p?.length);
+  if (missing.length) throw new Error(`lipsesc regiuni deja publicate: ${missing.join(' ')}`);
 }
 
 // o țară: orașele ei, în localitati-eu.json = { at: { cc: moment }, p: [[nume, cc, lat, lon]] }
 async function placesAbroad(dir, cc) {
   const els = await overpass(`[out:json][timeout:180];area["ISO3166-1"="${cc}"]["admin_level"="2"]->.a;node(area.a)["place"~"^(city|town)$"];out;`);
-  const p = els.filter(e => e.tags?.name && e.lat).map(e => [clean(e.tags.name), cc, +e.lat.toFixed(4), +e.lon.toFixed(4)]);
+  const p = els.filter(e => e.tags?.name && e.lat).map(e => placeRow(e, cc));
   const all = read(`${dir}/${PLACES_EU}`) || { at: {}, p: [] };
   if (!p.length && all.p.some(x => x[1] === cc)) throw new Error('răspuns incomplet: 0 localități');
   all.at[cc] = Date.now();
+  (all.v ||= {})[cc] = PLACES_FORMAT;
   all.p = all.p.filter(x => x[1] !== cc).concat(p);
   writeFileSync(`${dir}/${PLACES_EU}`, JSON.stringify(all));
   console.log(`localități ${cc}: ${p.length}`);
@@ -231,17 +263,19 @@ async function regionAbroad(dir, { code, area }) {
   const file = `${dir}/${code}.json`;
   if (!p.length && read(file)?.p?.length) throw new Error('răspuns incomplet: 0 toalete');
   writeFileSync(file, JSON.stringify({ v: FORMAT, at: Date.now(), p }));
-  console.log(`${code}: ${p.length} toalete`);
+  if (p.length) console.log(`${code}: ${p.length} toalete`);
+  else console.warn(`${code}: prima descărcare a întors 0 toalete — verifică zona din tools/regions.json`);
 }
 
-// ce e de reîmprospătat în afara României: nedescărcate întâi, apoi după vechime; un eșec trimite elementul la coadă
+// ce e de reîmprospătat în afara României: localitățile întâi (puține, necesare la căutare), apoi regiunile,
+// nedescărcate întâi și apoi după vechime; un eșec din ultimele 20 h trimite elementul la coadă
 export function queue(dir, now = Date.now()) {
-  const tries = read(`${dir}/${TRIES}`) || {}, at = read(`${dir}/${PLACES_EU}`)?.at || {};
-  const jobs = REGIONS.map(r => { const d = read(`${dir}/${r.code}.json`); return { key: r.code, at: d?.v === FORMAT ? d.at : 0, run: () => regionAbroad(dir, r) }; })
-    .concat(COUNTRIES.map(({ cc }) => ({ key: `places-${cc}`, at: at[cc] || 0, run: () => placesAbroad(dir, cc) })));
+  const tries = read(`${dir}/${TRIES}`) || {}, places = read(`${dir}/${PLACES_EU}`) || {};
+  const jobs = COUNTRIES.map(({ cc }) => ({ key: `places-${cc}`, rank: 0, at: places.v?.[cc] === PLACES_FORMAT ? places.at[cc] : 0, run: () => placesAbroad(dir, cc) }))
+    .concat(REGIONS.map(r => { const d = read(`${dir}/${r.code}.json`); return { key: r.code, rank: 1, at: d?.v === FORMAT ? d.at : 0, run: () => regionAbroad(dir, r) }; }));
   return jobs.filter(j => now - j.at >= EU_TTL)
-    .map(j => ({ ...j, last: Math.max(j.at, tries[j.key] || 0) }))
-    .sort((a, b) => a.last - b.last);
+    .map(j => ({ ...j, last: Math.max(j.at, tries[j.key] || 0), failed: tries[j.key] > j.at && now - tries[j.key] < 20 * 3600_000 ? 1 : 0 }))
+    .sort((a, b) => a.failed - b.failed || a.rank - b.rank || a.last - b.last);
 }
 
 export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } = {}) {
@@ -249,11 +283,11 @@ export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } 
   const end = Date.now() + budgetMin * 60_000;
   const wait = ms => pause(Math.max(0, Math.min(ms, end - Date.now())));
   let failures = 0;
-  await places(dir);
+  await places(dir, pause);
   for (const c of COUNTIES) {
     const file = `${dir}/${c}.json`;
     let old = read(file);
-    if (!old) try { const r = await fetch(PUBLISHED + c + '.json'); if (r.ok) { old = await r.json(); writeFileSync(file, JSON.stringify(old)); } } catch {}
+    if (!old) { old = await published(`${c}.json`, pause); if (old) writeFileSync(file, JSON.stringify(old)); }
     if (old?.v === FORMAT && Date.now() - old.at < 20 * 3600_000) continue;
     if (Date.now() > end || failures >= 5) continue;
     try {
@@ -263,7 +297,7 @@ export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } 
       await pause(5000);
     } catch (e) { console.error(`${c}: ${e.message}`); failures++; await wait(backoffMs(e, failures)); }
   }
-  await restoreAbroad(dir);
+  await restoreAbroad(dir, pause);
   if (europe && failures < 5) { // dacă Overpass tocmai ne-a refuzat de 5 ori la rând, nu mai insistăm
     failures = 0;
     for (const job of queue(dir)) {
@@ -281,7 +315,8 @@ export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } 
 }
 
 if (process.argv[1]?.endsWith('fetch-osm.mjs')) {
-  await run(process.argv[2] || 'public/osm', {
+  if (process.argv[2] === '--check') await checkComplete(process.argv[3] || 'public/osm');
+  else await run(process.argv[2] || 'public/osm', {
     budgetMin: Number(process.env.TRONUL_BUDGET_MIN) || 12,
     europe: process.env.TRONUL_EUROPE !== '0',
   });

@@ -2,6 +2,18 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.6.1 — 2026-12-29
+- 7 surse oficiale europene (date deschise, cu licență și atribuire): Berlin, Paris, München, Viena, Dortmund, Copenhaga, Haga.
+- URGENȚĂ: nu mai propune puncte aflate la peste 10 km; spune când zona nu are încă date.
+- O regiune care nu s-a putut descărca nu mai rămâne goală toată sesiunea; se reîncearcă.
+- Căutare de localități și după numele în engleză, română și internațional; ł ø đ ß; potrivirile exacte primele. Numele noi apar după următoarea rulare a GitHub Actions.
+- Toaletele adăugate în afara zonei acoperite sunt refuzate din aplicație; departamentele de peste mări ale Franței sunt în zonă.
+- Server: peste 20 000 de puncte întoarce un eșantion din toată zona și totaluri pe regiuni; lista de moderare se citește o dată pe cerere.
+- Offline: limba activă se păstrează în cache; datele descărcate rămân la actualizarea aplicației.
+- Program de funcționare: în fusul orar al toaletei; PH în liste de zile; reguli separate prin virgulă.
+- CI: dacă cache-ul s-a pierdut, fișierele publicate se recuperează cu reîncercări și site-ul nu se publică fără regiunile deja publicate.
+- Mărunte: redesenare după încărcarea limbii, linkurile partajate așteaptă datele regiunii, etichete traduse.
+
 ## 1.6.0 — 2026-12-29
 - Extindere la Spațiul Economic European și Elveția: toalete din OpenStreetMap pentru încă 30 de țări (se completează în câteva rulări zilnice), căutare de orașe, raportare în toată zona.
 - 26 de limbi (traducerile noi nu au fost încă verificate de vorbitori nativi).

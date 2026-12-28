@@ -65,7 +65,10 @@ function leadingZeros(h) { let n = 0; for (const c of h) { const v = parseInt(c,
 /* id-ul unei toalete adăugate de utilizatori: derivat din poziție, ca două telefoane să vorbească despre același loc */
 const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
 /* SEE + Elveția: Europa continentală și insulele ei, Canare, Madeira, Azore */
-const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13);
+const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13)
+  // regiunile ultraperiferice franceze: Guadelupa, Martinica, Saint-Martin, Guyana, Réunion, Mayotte
+  || (la >= 15.8 && la <= 16.6 && lo >= -61.9 && lo <= -60.9) || (la >= 14.3 && la <= 14.95 && lo >= -61.3 && lo <= -60.75) || (la >= 17.9 && la <= 18.15 && lo >= -63.2 && lo <= -62.9)
+  || (la >= 2 && la <= 5.9 && lo >= -54.7 && lo <= -51.5) || (la >= -21.45 && la <= -20.8 && lo >= 55.15 && lo <= 55.9) || (la >= -13.1 && la <= -12.55 && lo >= 44.95 && lo <= 45.35);
 
 /* cheie nouă pentru fiecare raport: rapoartele aceluiași telefon nu pot fi legate între ele */
 async function makeEvent(data, now = Math.floor(Date.now() / 1000)) {

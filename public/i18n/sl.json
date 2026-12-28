@@ -28,7 +28,7 @@
  "w_foot": "Trade-free · Apache-2.0 · Alexio",
  "pick_hint": "Premikaj zemljevid, dokler 🚽 ni točno na stranišču.",
  "pick_here": "Prestol je tukaj",
- "pick_me": "Kjer sem",
+ "pick_me": "Moja lokacija",
  "cancel": "Prekliči",
  "free": "Brezplačno",
  "paid": "Plačljivo",
@@ -62,7 +62,7 @@
  "just_now": "pravkar",
  "no_reports": "Prijav še ni. Bodi prvi 👑",
  "clean": "Čistoča",
- "reports": "prijav",
+ "reports": "prij.",
  "navigate": "Navigacija",
  "share": "Deli",
  "edit_osm": "Popravi v OpenStreetMap",
@@ -105,13 +105,18 @@
  "demo": "DEMO",
  "jokes": [
   "Sila kola lomi. Mi pokažemo pot.",
-  "Je cesar gol? Ne — kralj je na prestolu.",
+  "Je kralj gol? Ne — kralj sedi na prestolu.",
   "Prestol ob pravem času reši krono.",
   "Pred prestolom smo vsi enaki.",
   "Kdor išče, ta najde. Komur se mudi, pritisne NUJNO."
  ],
  "walk_near": "Dva koraka stran — zdrži!",
- "walk_mid": "Hitra hoja in si tam.",
+ "walk_mid": "Malo pospeši korak in si tam.",
  "walk_far": "Sprehod z namenom.",
- "walk_very": "Daleč je… morda taksi?"
+ "walk_very": "Daleč je… morda taksi?",
+ "no_data_here": "Podatki za to območje še niso na voljo.",
+ "out_area": "Zunaj pokritega območja (EGP in Švica).",
+ "map_label": "Zemljevid",
+ "filters_label": "Filtri",
+ "locate_label": "Kje sem?"
 }

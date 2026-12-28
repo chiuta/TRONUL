@@ -28,7 +28,7 @@
  "w_foot": "Trade-free · Apache-2.0 · Alexio",
  "pick_hint": "Siirrä karttaa, kunnes 🚽 on täsmälleen käymälän kohdalla.",
  "pick_here": "Valtaistuin on tässä",
- "pick_me": "Missä olen",
+ "pick_me": "Sijaintini",
  "cancel": "Peruuta",
  "free": "Maksuton",
  "paid": "Maksullinen",
@@ -75,7 +75,7 @@
  "loc_wait": "Paikannetaan…",
  "add_title": "Lisää valtaistuin",
  "add_name": "Nimi (valinnainen)",
- "add_name_ph": "esim. WC Herăstrăun puisto, pohjoisportti",
+ "add_name_ph": "esim. WC Keskuspuisto, pohjoisportti",
  "add_fee": "Pääsy",
  "add_send": "Lähetä",
  "add_ok": "Lähetetty! Se näkyy kartalla, kun joku toinen vahvistaa sen.",
@@ -113,5 +113,10 @@
  "walk_near": "Parin askeleen päässä — pidättele!",
  "walk_mid": "Reipas kävely, ja olet perillä.",
  "walk_far": "Kävely, jolla on tarkoitus.",
- "walk_very": "Se on kaukana… ehkä taksi?"
+ "walk_very": "Se on kaukana… ehkä taksi?",
+ "no_data_here": "Tämän alueen tietoja ei ole vielä saatavilla.",
+ "out_area": "Katetun alueen ulkopuolella (ETA ja Sveitsi).",
+ "map_label": "Kartta",
+ "filters_label": "Suodattimet",
+ "locate_label": "Missä olen?"
 }

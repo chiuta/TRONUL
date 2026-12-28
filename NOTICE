@@ -34,3 +34,23 @@ TRONUL is a sister project of LIBER (https://liber.fediverse.ro), by the same au
 
 Overture Maps places © Overture Maps Foundation (https://overturemaps.org) — CDLA-Permissive-2.0 / Apache-2.0 / CC0.
 Filtrate și deduplicate de TRONUL.
+
+----------------------------------------------------------------------
+
+Seturi deschise din orașe europene (public/surse-eu.json). Datele sunt filtrate, convertite în formatul
+TRONUL și deduplicate față de OpenStreetMap (deci modificate). Fiecare set își păstrează licența;
+codul Apache-2.0 nu li se aplică.
+
+  * Berlin — „Öffentliche Toiletten”, Land Berlin (gdi.berlin.de) — Datenlizenz Deutschland – Zero 2.0
+    https://www.govdata.de/dl-de/zero-2-0
+  * Paris — „Sanisettes / Toilettes publiques”, Ville de Paris — Open Database License (ODbL) 1.0
+    https://opendatacommons.org/licenses/odbl/1-0/ · https://opendata.paris.fr/explore/dataset/sanisettesparis/
+    Rândurile „seu_paris_*” (bază de date derivată) sunt disponibile tot sub ODbL 1.0.
+  * München — „WC-Standorte der Landeshauptstadt München”, Landeshauptstadt München — dl-de/by-2-0
+    https://www.govdata.de/dl-de/by-2-0 · https://opendata.muenchen.de/dataset/wc_finder (date modificate)
+  * Viena — „Öffentliche WC Anlagen Standorte Wien”, Stadt Wien – data.wien.gv.at — CC BY 4.0
+    https://creativecommons.org/licenses/by/4.0/
+  * Dortmund — „Öffentliche Toiletten”, Stadt Dortmund — Datenlizenz Deutschland – Zero 2.0
+  * Copenhaga — „Toiletter TMF”, Københavns Kommune — CC0 1.0
+  * Den Haag — „Openbare toiletten”, Gemeente Den Haag — CC BY 4.0
+    https://data.europa.eu/data/datasets/openbaretoiletten

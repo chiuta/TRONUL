@@ -11,6 +11,26 @@ Rândurile din `surse.json` au aceeași structură ca cele OSM, plus, pe poziți
 |---|---|---|
 | **Primăria Sectorului 1 — „Aproape”** — https://aproape.primariasector1.ro/toalete · API `GET /api/v1/locuri?platforma=toalete` | 23 toalete: nume, adresă, coordonate, tip (automat / cu personal), PMR, masă de înfășat, program | folosit zilnic (`tools/fetch-surse.mjs`); copie de rezervă în `surse/raw-sector1.txt` |
 
+## Seturi deschise din orașe europene (`surse-eu.json`)
+
+`tools/fetch-surse-eu.mjs` rulează în CI doar la rularea zilnică sau manuală. Celelalte rulări republică ultima copie
+din cache (sau cea din repo). Dacă o sursă eșuează sau răspunde incomplet, rămân rândurile anterioare.
+Un rând aflat la cel mult 40 m de o toaletă din OpenStreetMap nu se adaugă (nu contează locurile „probabile” și băile).
+Atribuirea apare pe hartă, în detaliile fiecărui punct și în Setări; textul complet e în `NOTICE`.
+
+| Set | Licență | Declarată de |
+|---|---|---|
+| Berlin | dl-de/zero 2.0 | GetCapabilities al serviciului WFS |
+| Paris | ODbL 1.0 | metadatele portalului opendata.paris.fr |
+| München | dl-de/by 2.0 | pagina setului și data.europa.eu |
+| Viena | CC BY 4.0 | data.europa.eu |
+| Dortmund | dl-de/zero 2.0 | metadatele portalului open-data.dortmund.de |
+| Copenhaga | CC0 1.0 | pagina opendata.dk și data.europa.eu |
+| Den Haag | CC BY 4.0 | data.europa.eu (metadatele portalului nu declară licență) |
+
+**Neintegrat: Madrid.** Catalogul declară CC BY 4.0, dar datos.madrid.es refuză descărcarea automată (HTTP 403).
+Refuzul nu se ocolește; de cerut acces editorului.
+
 ## Surse consultate pentru lista curată (`surse/curate.json`)
 
 ### București

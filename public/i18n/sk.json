@@ -1,5 +1,5 @@
 {
- "src_off": "Úrad / prevádzkovateľ",
+ "src_off": "Mestský úrad / prevádzkovateľ",
  "src_press": "Z tlače",
  "src_unv": "Neoverený zdroj",
  "gone_rep": "Nahlásené ako zrušené (neoverené)",
@@ -28,7 +28,7 @@
  "w_foot": "Trade-free · Apache-2.0 · Alexio",
  "pick_hint": "Posúvaj mapu, kým 🚽 nebude presne na toalete.",
  "pick_here": "Trón je tu",
- "pick_me": "Kde som",
+ "pick_me": "Moja poloha",
  "cancel": "Zrušiť",
  "free": "Zadarmo",
  "paid": "Platené",
@@ -60,7 +60,7 @@
  "h": "h",
  "d": "d",
  "just_now": "práve teraz",
- "no_reports": "Zatiaľ nič nahlásené. Začni ako prvý 👑",
+ "no_reports": "Zatiaľ nič nahlásené. Buď prvý 👑",
  "clean": "Čistota",
  "reports": "hlás.",
  "navigate": "Navigovať",
@@ -104,7 +104,7 @@
  "pending": "Čaká na potvrdenie",
  "demo": "DEMO",
  "jokes": [
-  "Núdza naučí. My ťa dovedieme.",
+  "Núdza naučila Dalibora na husliach hrať. My ti ukážeme cestu.",
   "Kráľ je nahý? Nie — kráľ sedí na tróne.",
   "Trón načas zachráni korunu.",
   "Pred trónom sme si všetci rovní.",
@@ -113,5 +113,10 @@
  "walk_near": "Na skok odtiaľto — vydrž!",
  "walk_mid": "Svižná chôdza a si tam.",
  "walk_far": "Prechádzka s cieľom.",
- "walk_very": "Je to ďaleko… radšej taxík?"
+ "walk_very": "Je to ďaleko… radšej taxík?",
+ "no_data_here": "Údaje pre túto oblasť zatiaľ nie sú k dispozícii.",
+ "out_area": "Mimo pokrytej oblasti (EHP a Švajčiarsko).",
+ "map_label": "Mapa",
+ "filters_label": "Filtre",
+ "locate_label": "Kde som?"
 }

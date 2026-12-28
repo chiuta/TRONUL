@@ -28,7 +28,7 @@
  "w_foot": "Trade-free · Apache-2.0 · Alexio",
  "pick_hint": "Pomiči kartu dok 🚽 ne bude točno na WC-u.",
  "pick_here": "Prijestolje je ovdje",
- "pick_me": "Gdje sam",
+ "pick_me": "Moja lokacija",
  "cancel": "Odustani",
  "free": "Besplatno",
  "paid": "Uz naplatu",
@@ -62,7 +62,7 @@
  "just_now": "upravo sada",
  "no_reports": "Još nema prijava. Budi prvi 👑",
  "clean": "Čistoća",
- "reports": "prijave",
+ "reports": "prij.",
  "navigate": "Navigacija",
  "share": "Podijeli",
  "edit_osm": "Ispravi u OpenStreetMapu",
@@ -75,7 +75,7 @@
  "loc_wait": "Tražim tvoj položaj…",
  "add_title": "Dodaj prijestolje",
  "add_name": "Naziv (neobavezno)",
- "add_name_ph": "npr. WC park Herăstrău, sjeverni ulaz",
+ "add_name_ph": "npr. WC Gradski park, sjeverni ulaz",
  "add_fee": "Pristup",
  "add_send": "Pošalji",
  "add_ok": "Poslano! Pojavit će se na karti kad ga još netko potvrdi.",
@@ -104,7 +104,7 @@
  "pending": "Čeka potvrdu",
  "demo": "DEMO",
  "jokes": [
-  "Nužda uči. Mi vodimo.",
+  "Nužda zakon mijenja. Mi pokazujemo put.",
   "Je li kralj gol? Ne — kralj je na prijestolju.",
   "Prijestolje na vrijeme čuva krunu.",
   "Pred prijestoljem smo svi jednaki.",
@@ -113,5 +113,10 @@
  "walk_near": "Dva koraka — izdrži!",
  "walk_mid": "Živahnim korakom i eto te.",
  "walk_far": "Šetnja s ciljem.",
- "walk_very": "Daleko je… možda taksi?"
+ "walk_very": "Daleko je… možda taksi?",
+ "no_data_here": "Podaci za ovo područje još nisu dostupni.",
+ "out_area": "Izvan pokrivenog područja (EGP i Švicarska).",
+ "map_label": "Karta",
+ "filters_label": "Filtri",
+ "locate_label": "Gdje sam?"
 }

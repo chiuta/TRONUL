@@ -75,7 +75,7 @@
  "loc_wait": "Je positie zoeken…",
  "add_title": "Troon toevoegen",
  "add_name": "Naam (optioneel)",
- "add_name_ph": "bv. WC park Herăstrău, noordingang",
+ "add_name_ph": "bv. WC Stadspark, noordingang",
  "add_fee": "Toegang",
  "add_send": "Versturen",
  "add_ok": "Verstuurd! Hij verschijnt op de kaart zodra iemand anders hem bevestigt.",
@@ -113,5 +113,10 @@
  "walk_near": "Twee stappen verder — hou vol!",
  "walk_mid": "Even flink doorstappen en je bent er.",
  "walk_far": "Een wandeling met een doel.",
- "walk_very": "Dat is ver… misschien een taxi?"
+ "walk_very": "Dat is ver… misschien een taxi?",
+ "no_data_here": "Voor dit gebied zijn nog geen gegevens beschikbaar.",
+ "out_area": "Buiten het gedekte gebied (EER en Zwitserland).",
+ "map_label": "Kaart",
+ "filters_label": "Filters",
+ "locate_label": "Waar ben ik?"
 }

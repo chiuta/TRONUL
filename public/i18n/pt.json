@@ -2,7 +2,7 @@
  "src_off": "Câmara municipal / operador",
  "src_press": "Da imprensa",
  "src_unv": "Fonte não verificada",
- "gone_rep": "Reportada como inexistente (não verificado)",
+ "gone_rep": "Reportada como inexistente (não verificada)",
  "wc_unknown": "Acesso em cadeira de rodas desconhecido",
  "f_sure": "Só confirmadas",
  "presumed": "Provavelmente tem WC (não confirmado)",
@@ -113,5 +113,10 @@
  "walk_near": "A dois passos — aguenta!",
  "walk_mid": "Um passo apressado e estás lá.",
  "walk_far": "Um passeio com propósito.",
- "walk_very": "Fica longe… talvez um táxi?"
+ "walk_very": "Fica longe… talvez um táxi?",
+ "no_data_here": "Ainda não há dados para esta zona.",
+ "out_area": "Fora da área abrangida (EEE e Suíça).",
+ "map_label": "Mapa",
+ "filters_label": "Filtros",
+ "locate_label": "Onde estou?"
 }

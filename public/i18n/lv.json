@@ -21,7 +21,7 @@
  "urgent": "Steidzami!",
  "urgent_sub": "ved mani uz tuvāko troni",
  "w_tag": "Ikviens ir pelnījis troni.",
- "w_1": "TRONUL parāda publiskās tualetes tev apkārt — bezmaksas un maksas, pieejamas, atvērtas tagad — sākot ar Bukaresti un tālāk visā Eiropā.",
+ "w_1": "TRONUL parāda publiskās tualetes ap tevi — bezmaksas un maksas, pieejamas, atvērtas tagad — sākot ar Bukaresti un tālāk visā Eiropā.",
  "w_2": "Dati nāk no OpenStreetMap un no cilvēkiem, kas tur bijuši pirms tevis: „tīrs”, „nav papīra”, „slēgts”. Tu vari palīdzēt nākamajiem.",
  "w_3": "Bez kontiem, bez reklāmām, bez izsekošanas. Tava atrašanās vieta nekad nepamet telefonu.",
  "w_go": "Atrodi man troni",
@@ -71,7 +71,7 @@
  "dist_walk": "{d} · ~{m} min kājām",
  "near_title": "Tuvākais tronis",
  "none_near": "Tuvumā nav zināma troņa. Attālini karti vai pievieno.",
- "loc_denied": "Bez atrašanās vietas nevaru tevi aizvest līdz tronim. Atļauj piekļuvi vai meklē pats.",
+ "loc_denied": "Bez atrašanās vietas nevaru tevi aizvest līdz tronim. Atļauj piekļuvi vai meklē manuāli.",
  "loc_wait": "Nosaku tavu atrašanās vietu…",
  "add_title": "Pievienot troni",
  "add_name": "Nosaukums (nav obligāts)",
@@ -104,8 +104,8 @@
  "pending": "Gaida apstiprinājumu",
  "demo": "DEMO",
  "jokes": [
-  "Vajadzība māca. Mēs aizvedam.",
-  "Karalis ir kails? Nē — karalis ir tronī.",
+  "Vajadzība ir labākā skolotāja. Mēs — labākais ceļvedis.",
+  "Karalis ir kails? Nē — karalis sēž tronī.",
   "Laikus atrasts tronis glābj kroni.",
   "Troņa priekšā visi ir vienlīdzīgi.",
   "Kas meklē, tas atrod. Kas steidzas, spiež STEIDZAMI."
@@ -113,5 +113,10 @@
  "walk_near": "Divu soļu attālumā — turies!",
  "walk_mid": "Žiglā solī un esi klāt.",
  "walk_far": "Pastaiga ar mērķi.",
- "walk_very": "Tālu… varbūt taksometrs?"
+ "walk_very": "Tālu… varbūt taksometrs?",
+ "no_data_here": "Dati par šo apvidu vēl nav pieejami.",
+ "out_area": "Ārpus aptvertās teritorijas (EEZ un Šveice).",
+ "map_label": "Karte",
+ "filters_label": "Filtri",
+ "locate_label": "Kur es esmu?"
 }

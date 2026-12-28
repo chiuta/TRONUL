@@ -36,6 +36,7 @@ jobs:
           node --check tools/fetch-osm.mjs
           node --check tools/aggregate.mjs
           node --check tools/fetch-surse.mjs
+          node --check tools/fetch-surse-eu.mjs
       - name: Teste unitare
         run: npm test
 
@@ -136,8 +137,25 @@ jobs:
           mkdir -p _pages/app/osm && cp .tronul-state/osm/*.json _pages/app/osm/ 2>/dev/null || true
           node -e 'try{const i=require("./_pages/app/osm/index.json");console.log("fișiere:",Object.keys(i.files).length,"toalete:",i.total)}catch{console.log("fără index")}'
 
+      # dacă cache-ul s-a pierdut și restaurarea a eșuat, nu publicăm un site fără regiuni deja publicate
+      - name: Verificare regiuni publicate
+        if: vars.TRONUL_ALLOW_INCOMPLETE != '1'
+        run: node tools/fetch-osm.mjs --check _pages/app/osm
+
       - name: Surse publice oficiale (API Sector 1 + listă curată) → surse.json
         run: node tools/fetch-surse.mjs _pages/app || echo "::warning::surse.json nu a putut fi regenerat; rămâne copia din repo."
+
+      - name: Seturi deschise din orașe europene → surse-eu.json (descărcare zilnic sau manual)
+        continue-on-error: true
+        env:
+          DOWNLOAD: ${{ (github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
+        run: |
+          mkdir -p .tronul-state/eu
+          [ -f .tronul-state/eu/surse-eu.json ] || cp public/surse-eu.json .tronul-state/eu/ 2>/dev/null || true
+          if [ "$DOWNLOAD" = "1" ]; then
+            node tools/fetch-surse-eu.mjs .tronul-state/eu .tronul-state/osm || echo "::warning::Seturile europene nu au putut fi reîmprospătate."
+          fi
+          cp .tronul-state/eu/surse-eu.json _pages/app/ 2>/dev/null || true
 
       - name: Locuri din Overture Maps → overture.json
         run: |

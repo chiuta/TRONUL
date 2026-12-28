@@ -113,5 +113,10 @@
  "walk_near": "A dos pasos — ¡aguanta!",
  "walk_mid": "A paso ligero y llegas.",
  "walk_far": "Un paseo con propósito.",
- "walk_very": "Está lejos… ¿quizá un taxi?"
+ "walk_very": "Está lejos… ¿quizá un taxi?",
+ "no_data_here": "Aún no hay datos para esta zona.",
+ "out_area": "Fuera de la zona cubierta (EEE y Suiza).",
+ "map_label": "Mapa",
+ "filters_label": "Filtros",
+ "locate_label": "¿Dónde estoy?"
 }

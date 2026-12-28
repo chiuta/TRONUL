@@ -113,5 +113,10 @@
  "walk_near": "To skritt unna — hold ut!",
  "walk_mid": "En rask spasertur, så er du der.",
  "walk_far": "En tur med mening.",
- "walk_very": "Langt unna… kanskje en taxi?"
+ "walk_very": "Langt unna… kanskje en taxi?",
+ "no_data_here": "Data for dette området er ikke tilgjengelige ennå.",
+ "out_area": "Utenfor dekningsområdet (EØS og Sveits).",
+ "map_label": "Kart",
+ "filters_label": "Filtre",
+ "locate_label": "Hvor er jeg?"
 }

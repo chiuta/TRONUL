@@ -75,7 +75,7 @@
  "loc_wait": "Finder din position…",
  "add_title": "Tilføj en trone",
  "add_name": "Navn (valgfrit)",
- "add_name_ph": "f.eks. WC Herăstrău-parken, nordlige indgang",
+ "add_name_ph": "f.eks. WC Byparken, nordlige indgang",
  "add_fee": "Adgang",
  "add_send": "Send",
  "add_ok": "Sendt! Den vises på kortet, når en anden har bekræftet den.",
@@ -113,5 +113,10 @@
  "walk_near": "To skridt herfra — hold ud!",
  "walk_mid": "En rask gåtur, så er du der.",
  "walk_far": "En gåtur med et formål.",
- "walk_very": "Der er langt… måske en taxa?"
+ "walk_very": "Der er langt… måske en taxa?",
+ "no_data_here": "Data for dette område er endnu ikke tilgængelige.",
+ "out_area": "Uden for det dækkede område (EØS og Schweiz).",
+ "map_label": "Kort",
+ "filters_label": "Filtre",
+ "locate_label": "Hvor er jeg?"
 }

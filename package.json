@@ -1,6 +1,6 @@
 {
   "name": "tronul",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "TRONUL — harta toaletelor publice din România (gratuite și cu plată), cu rapoarte de la oameni, fără conturi și fără urmărire. PWA single-file + server Node.js fără dependențe.",
   "main": "server/server.js",
   "bin": {
@@ -12,6 +12,7 @@
     "demo": "TRONUL_DEMO=1 node server/server.js",
     "fetch-osm": "node tools/fetch-osm.mjs public/osm",
     "fetch-surse": "node tools/fetch-surse.mjs public",
+    "fetch-surse-eu": "node tools/fetch-surse-eu.mjs public",
     "aggregate": "node tools/aggregate.mjs .tronul-state/state.json public/reports.json"
   },
   "engines": {

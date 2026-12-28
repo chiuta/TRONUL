@@ -113,5 +113,10 @@
  "walk_near": "Dwa kroki stąd — trzymaj się!",
  "walk_mid": "Żwawy marsz i jesteś.",
  "walk_far": "Spacer z misją.",
- "walk_very": "Daleko… może taksówka?"
+ "walk_very": "Daleko… może taksówka?",
+ "no_data_here": "Dane dla tego obszaru nie są jeszcze dostępne.",
+ "out_area": "Poza obsługiwanym obszarem (EOG i Szwajcaria).",
+ "map_label": "Mapa",
+ "filters_label": "Filtry",
+ "locate_label": "Gdzie jestem?"
 }

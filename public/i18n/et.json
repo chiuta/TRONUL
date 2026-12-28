@@ -75,7 +75,7 @@
  "loc_wait": "Otsin sinu asukohta…",
  "add_title": "Lisa troon",
  "add_name": "Nimi (valikuline)",
- "add_name_ph": "nt WC Herăstrău park, põhjavärav",
+ "add_name_ph": "nt WC Keskpark, põhjavärav",
  "add_fee": "Ligipääs",
  "add_send": "Saada",
  "add_ok": "Saadetud! See ilmub kaardile, kui keegi teine selle kinnitab.",
@@ -104,14 +104,19 @@
  "pending": "Ootab kinnitust",
  "demo": "DEMO",
  "jokes": [
-  "Häda ajab härja kaevu. Meie juhatame sind tualetti.",
+  "Häda ajab härja kaevu. Meie juhatame troonini.",
   "Kas kuningas on alasti? Ei — kuningas istub troonil.",
   "Õigel ajal leitud troon päästab krooni.",
   "Trooni ees oleme kõik võrdsed.",
-  "Kes otsib, see leiab. Kellel on kiire, vajutab HÄDAOLUKORDA."
+  "Kes otsib, see leiab. Kellel on kiire, see vajutab nuppu „HÄDAOLUKORD“."
  ],
  "walk_near": "Paari sammu kaugusel — pea vastu!",
  "walk_mid": "Reibas jalutuskäik ja oledki kohal.",
  "walk_far": "Sihipärane jalutuskäik.",
- "walk_very": "See on kaugel… ehk takso?"
+ "walk_very": "See on kaugel… ehk takso?",
+ "no_data_here": "Selle piirkonna andmed pole veel saadaval.",
+ "out_area": "Väljaspool kaetud ala (EMP ja Šveits).",
+ "map_label": "Kaart",
+ "filters_label": "Filtrid",
+ "locate_label": "Kus ma olen?"
 }
