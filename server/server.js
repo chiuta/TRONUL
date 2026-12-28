@@ -40,11 +40,8 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { save(); process
 
 const hashDevice = d => crypto.createHash('sha256').update(String(d || '')).digest('hex').slice(0, 16);
 const newId = (la, lo) => 'x' + Math.round(la * 1e4) + '_' + Math.round(lo * 1e4);
-/* SEE + Elveția: Europa continentală și insulele ei, Canare, Madeira, Azore */
-const inArea = (la, lo) => (la >= 34.5 && la <= 71.5 && lo >= -25 && lo <= 34.7) || (la >= 27.4 && la <= 40 && lo >= -31.5 && lo <= -13)
-  // regiunile ultraperiferice franceze: Guadelupa, Martinica, Saint-Martin, Guyana, Réunion, Mayotte
-  || (la >= 15.8 && la <= 16.6 && lo >= -61.9 && lo <= -60.9) || (la >= 14.3 && la <= 14.95 && lo >= -61.3 && lo <= -60.75) || (la >= 17.9 && la <= 18.15 && lo >= -63.2 && lo <= -62.9)
-  || (la >= 2 && la <= 5.9 && lo >= -54.7 && lo <= -51.5) || (la >= -21.45 && la <= -20.8 && lo >= 55.15 && lo <= 55.9) || (la >= -13.1 && la <= -12.55 && lo >= 44.95 && lo <= 45.35);
+// toată lumea; (0,0) e de regulă o locație ratată
+const inArea = (la, lo) => Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(Math.abs(la) < .5 && Math.abs(lo) < .5);
 const clean = (s, n = 40) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 function cleanScore(log, now = Date.now()) {

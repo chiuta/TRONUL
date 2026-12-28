@@ -199,12 +199,12 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 /* ===================== i18n ===================== */
 const I18N = {
 ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neverificată',gone_rep:'Semnalată ca dispărută (neverificat)',wc_unknown:'Acces cu scaun rulant necunoscut',f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
  urgent:'Urgență!',urgent_sub:'du-mă la cel mai apropiat tron',w_tag:'Fiecare are dreptul la un tron.',
- w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată Europa.',
+ w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată lumea.',
  w_2:'Datele vin din OpenStreetMap și de la oamenii care au fost acolo înaintea ta: „curată”, „fără hârtie”, „închisă”. Tu le poți ajuta pe următoarele.',
  w_3:'Fără conturi, fără reclame, fără urmărire. Poziția ta nu pleacă niciodată de pe telefon.',w_go:'Caută-mi un tron',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Mută harta până când 🚽 e exact pe toaletă.',pick_here:'Aici e tronul',pick_me:'Unde sunt eu',cancel:'Renunță',
@@ -223,11 +223,11 @@ ro:{src_off:'Primărie / operator',src_press:'Din presă',src_unv:'Sursă neveri
  urgent_go:'Du-mă acolo!',confirm:'Confirm că există',pending:'În așteptarea confirmării',demo:'DEMO',
  st_flush:"Apa curge întruna",st_covers:"Fără huse de colac",etq_title:"Manierele tronului",etq:["Nu te urca cu picioarele pe colac sau pe capac.", "Trage apa.", "Verifică: butonul a revenit și apa s-a oprit.", "Lasă vasul curat; peria e prietena ta.", "Ce nu e hârtie igienică merge la coș.", "Spală-te pe mâini."],
  jokes:["Unde merge și împăratul pe jos? Îți arătăm noi.",'Nevoia te învață. Noi te ducem.','Regele e gol? Nu — regele e la tron.','Un tron la timp face cât o coroană.','Toți suntem egali în fața tronului.','Cine caută, găsește. Cine se grăbește, apasă URGENȚĂ.','Tronul nu se cere, se găsește.'],
- no_data_here:"Datele pentru zona asta nu sunt încă disponibile.",out_area:"În afara zonei acoperite (SEE și Elveția).",map_label:"Hartă",filters_label:"Filtre",locate_label:"Unde sunt?",
+ no_data_here:"Datele pentru zona asta nu sunt încă disponibile.",out_area:"În afara zonei acoperite.",map_label:"Hartă",filters_label:"Filtre",locate_label:"Unde sunt?",
  walk_near:'E la doi pași — ține-te!',walk_mid:'Mers vioi și ai ajuns.',walk_far:'O plimbare cu scop.',walk_very:'E departe… poate un taxi?'},
 en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverified source',gone_rep:'Reported gone (unverified)',wc_unknown:'Wheelchair access unknown',f_sure:'Confirmed only',presumed:'Probably has a toilet (unconfirmed)',bath:'Public bath',official:'Official source',source:'source',approx:'position may be approximate — confirm with a report',search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
  urgent:'Emergency!',urgent_sub:'take me to the nearest throne',w_tag:'Everyone deserves a throne.',
- w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing across Europe.',
+ w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing around the world.',
  w_2:'Data comes from OpenStreetMap and from the people who were there before you: "clean", "no paper", "closed". You can help the next ones.',
  w_3:'No accounts, no ads, no tracking. Your location never leaves your phone.',w_go:'Find me a throne',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Move the map until 🚽 sits exactly on the toilet.',pick_here:'The throne is here',pick_me:'Where I am',cancel:'Cancel',
@@ -246,11 +246,11 @@ en:{src_off:'City hall / operator',src_press:'From the press',src_unv:'Unverifie
  urgent_go:'Take me there!',confirm:'I confirm it exists',pending:'Awaiting confirmation',demo:'DEMO',
  st_flush:"Water keeps running",st_covers:"No seat covers",etq_title:"Throne manners",etq:["Don’t stand on the seat or lid.", "Flush.", "Check that the button popped back and the water stopped.", "Leave the bowl clean; the brush is your friend.", "Anything that isn’t toilet paper goes in the bin.", "Wash your hands."],
  jokes:["Where even the emperor goes on foot? We’ll show you.",'Need is the best teacher. We are the best guide.','Is the king naked? No — the king is on the throne.','A throne in time saves the crown.','We are all equal before the throne.','Seek and you shall find. Hurry and press EMERGENCY.'],
- no_data_here:"Data for this area is not available yet.",out_area:"Outside the covered area (EEA and Switzerland).",map_label:"Map",filters_label:"Filters",locate_label:"Where am I?",
+ no_data_here:"Data for this area is not available yet.",out_area:"Outside the covered area.",map_label:"Map",filters_label:"Filters",locate_label:"Where am I?",
  walk_near:'Two steps away — hold on!',walk_mid:'A brisk walk and you are there.',walk_far:'A walk with a purpose.',walk_very:'Far away… maybe a taxi?'},
 hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem ellenőrzött forrás',gone_rep:'Megszűntnek jelentve (nem ellenőrzött)',wc_unknown:'Akadálymentesség ismeretlen',f_sure:'Csak megerősített',presumed:'Valószínűleg van WC (nem megerősített)',bath:'Közfürdő',official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetőleges lehet — erősítsd meg jelentéssel',search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
  urgent:'Vészhelyzet!',urgent_sub:'vigyél a legközelebbi trónhoz',w_tag:'Mindenkinek jár egy trón.',
- w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve egész Európában.',
+ w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve az egész világon.',
  w_2:'Az adatok az OpenStreetMapből és azoktól származnak, akik előtted jártak ott: „tiszta”, „nincs papír”, „zárva”. Te is segíthetsz a következőknek.',
  w_3:'Nincs fiók, nincs reklám, nincs követés. A helyzeted soha nem hagyja el a telefont.',w_go:'Keress nekem trónt',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Mozgasd a térképet, amíg a 🚽 pontosan a mosdón áll.',pick_here:'Itt a trón',pick_me:'Ahol vagyok',cancel:'Mégse',
@@ -269,11 +269,11 @@ hu:{src_off:'Önkormányzat / üzemeltető',src_press:'Sajtóból',src_unv:'Nem 
  urgent_go:'Vigyél oda!',confirm:'Megerősítem, hogy létezik',pending:'Megerősítésre vár',demo:'DEMÓ',
  st_flush:"Folyik a víz",st_covers:"Nincs ülőkehuzat",etq_title:"Trónillem",etq:["Ne állj fel az ülőkére vagy a fedélre.", "Húzd le a vécét.", "Nézd meg: a gomb visszaugrott és a víz elállt.", "Hagyd tisztán a csészét; a kefe a barátod.", "Ami nem vécépapír, a kukába való.", "Moss kezet."],
  jokes:["Ahová a király is gyalog jár? Megmutatjuk.",'A szükség a legjobb tanító. Mi a legjobb vezető.','Meztelen a király? Nem — a király a trónon ül.','Mindenki egyenlő a trón előtt.'],
- no_data_here:"Erre a területre még nincs adat.",out_area:"A lefedett területen kívül (EGT és Svájc).",map_label:"Térkép",filters_label:"Szűrők",locate_label:"Hol vagyok?",
+ no_data_here:"Erre a területre még nincs adat.",out_area:"A lefedett területen kívül.",map_label:"Térkép",filters_label:"Szűrők",locate_label:"Hol vagyok?",
  walk_near:'Két lépésre — tarts ki!',walk_mid:'Egy fürge séta és ott vagy.',walk_far:'Céltudatos séta.',walk_very:'Messze van… talán egy taxi?'},
 de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüfte Quelle',gone_rep:'Als nicht mehr vorhanden gemeldet (ungeprüft)',wc_unknown:'Barrierefreiheit unbekannt',f_sure:'Nur bestätigte',presumed:'Vermutlich mit WC (unbestätigt)',bath:'Öffentliches Bad',official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr sein — per Meldung bestätigen',search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
  urgent:'Notfall!',urgent_sub:'bring mich zum nächsten Thron',w_tag:'Jeder hat ein Recht auf einen Thron.',
- w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in ganz Europa.',
+ w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in der ganzen Welt.',
  w_2:'Die Daten kommen aus OpenStreetMap und von Menschen, die vor dir dort waren: „sauber“, „kein Papier“, „geschlossen“. Du kannst den Nächsten helfen.',
  w_3:'Keine Konten, keine Werbung, kein Tracking. Dein Standort verlässt nie dein Telefon.',w_go:'Finde mir einen Thron',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Bewege die Karte, bis 🚽 genau auf der Toilette liegt.',pick_here:'Hier ist der Thron',pick_me:'Wo ich bin',cancel:'Abbrechen',
@@ -292,11 +292,11 @@ de:{src_off:'Rathaus / Betreiber',src_press:'Aus der Presse',src_unv:'Ungeprüft
  urgent_go:'Bring mich hin!',confirm:'Ich bestätige, dass sie existiert',pending:'Wartet auf Bestätigung',demo:'DEMO',
  st_flush:"Wasser läuft ständig",st_covers:"Keine Sitzauflagen",etq_title:"Thron-Manieren",etq:["Nicht auf Brille oder Deckel steigen.", "Spülen.", "Prüfen: Taste wieder oben und Wasser gestoppt.", "Die Schüssel sauber hinterlassen; die Bürste hilft.", "Was kein Toilettenpapier ist, kommt in den Eimer.", "Hände waschen."],
  jokes:["Wo selbst der Kaiser zu Fuß hingeht? Wir zeigen es dir.",'Not lehrt. Wir führen.','Ist der König nackt? Nein — der König sitzt auf dem Thron.','Vor dem Thron sind alle gleich.'],
- no_data_here:"Für dieses Gebiet sind noch keine Daten verfügbar.",out_area:"Außerhalb des abgedeckten Gebiets (EWR und Schweiz).",map_label:"Karte",filters_label:"Filter",locate_label:"Wo bin ich?",
+ no_data_here:"Für dieses Gebiet sind noch keine Daten verfügbar.",out_area:"Außerhalb des abgedeckten Gebiets.",map_label:"Karte",filters_label:"Filter",locate_label:"Wo bin ich?",
  walk_near:'Zwei Schritte — halte durch!',walk_mid:'Ein zügiger Spaziergang und du bist da.',walk_far:'Ein Spaziergang mit Ziel.',walk_very:'Weit weg… vielleicht ein Taxi?'},
 fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source non vérifiée',gone_rep:'Signalées disparues (non vérifié)',wc_unknown:'Accès fauteuil inconnu',f_sure:'Confirmées seulement',presumed:'Toilettes probables (non confirmées)',bath:'Bains publics',official:'Source officielle',source:'source',approx:'position possiblement approximative — confirme par un signalement',search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
  urgent:'Urgence !',urgent_sub:'emmène-moi au trône le plus proche',w_tag:'Chacun a droit à un trône.',
- w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans toute l’Europe.',
+ w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans le monde entier.',
  w_2:'Les données viennent d’OpenStreetMap et des gens passés avant toi : « propre », « pas de papier », « fermé ». Tu peux aider les suivants.',
  w_3:'Pas de compte, pas de pub, pas de pistage. Ta position ne quitte jamais ton téléphone.',w_go:'Trouve-moi un trône',w_foot:'Trade-free · Apache-2.0 · Alexio',
  pick_hint:'Déplace la carte jusqu’à ce que 🚽 soit exactement sur les toilettes.',pick_here:'Le trône est ici',pick_me:'Où je suis',cancel:'Annuler',
@@ -315,7 +315,7 @@ fr:{src_off:'Mairie / exploitant',src_press:'Selon la presse',src_unv:'Source no
  urgent_go:'Emmène-moi !',confirm:'Je confirme qu’il existe',pending:'En attente de confirmation',demo:'DÉMO',
  st_flush:"L’eau coule sans arrêt",st_covers:"Pas de couvre-sièges",etq_title:"Les bonnes manières du trône",etq:["Ne monte pas sur la lunette ni sur le couvercle.", "Tire la chasse.", "Vérifie que le bouton est remonté et que l’eau s’arrête.", "Laisse la cuvette propre ; la brosse est ton amie.", "Tout ce qui n’est pas du papier toilette va à la poubelle.", "Lave-toi les mains."],
  jokes:["Là où même le roi va à pied ? On te montre.",'Nécessité fait loi. Nous faisons le chemin.','Le roi est nu ? Non — le roi est sur le trône.','Tous égaux devant le trône.'],
- no_data_here:"Les données de cette zone ne sont pas encore disponibles.",out_area:"Hors de la zone couverte (EEE et Suisse).",map_label:"Carte",filters_label:"Filtres",locate_label:"Où suis-je ?",
+ no_data_here:"Les données de cette zone ne sont pas encore disponibles.",out_area:"Hors de la zone couverte.",map_label:"Carte",filters_label:"Filtres",locate_label:"Où suis-je ?",
  walk_near:'À deux pas — tiens bon !',walk_mid:'Une marche rapide et tu y es.',walk_far:'Une promenade avec un but.',walk_very:'C’est loin… un taxi, peut-être ?'}
 };
 const LANGS = { bg: 'Български', cs: 'Čeština', da: 'Dansk', de: 'Deutsch', el: 'Ελληνικά', en: 'English', es: 'Español', et: 'Eesti', fi: 'Suomi', fr: 'Français', ga: 'Gaeilge', hr: 'Hrvatski', hu: 'Magyar', is: 'Íslenska', it: 'Italiano', lt: 'Lietuvių', lv: 'Latviešu', mt: 'Malti', nb: 'Norsk', nl: 'Nederlands', pl: 'Polski', pt: 'Português', ro: 'Română', sk: 'Slovenčina', sl: 'Slovenščina', sv: 'Svenska' };
@@ -359,11 +359,11 @@ applyPrefs();
 /* ===================== harta ===================== */
 const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
 const url = new URL(location.href);
-const EUROPE = [[36, -10], [70, 31]];
-const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
+const WORLD = [[-35, -110], [62, 140]];
+const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true, worldCopyJump: true })
   ;
 if (url.searchParams.get('lat') && url.searchParams.get('lon')) map.setView([+url.searchParams.get('lat'), +url.searchParams.get('lon')], +url.searchParams.get('z') || 15);
-else map.fitBounds(EUROPE);
+else map.fitBounds(WORLD);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://overturemaps.org">Overture</a> · TRONUL' }).addTo(map);
 const renderer = L.canvas({ padding: .5 });
@@ -457,7 +457,7 @@ const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const TZ = { RO: 'Europe/Bucharest', BG: 'Europe/Sofia', GR: 'Europe/Athens', CY: 'Asia/Nicosia', FI: 'Europe/Helsinki', EE: 'Europe/Tallinn', LV: 'Europe/Riga', LT: 'Europe/Vilnius', IE: 'Europe/Dublin', IS: 'Atlantic/Reykjavik', PT: 'PT',
   HU: 'Europe/Budapest', AT: 'Europe/Vienna', SK: 'Europe/Bratislava', HR: 'Europe/Zagreb', SI: 'Europe/Ljubljana', CZ: 'Europe/Prague', PL: 'Europe/Warsaw', DE: 'Europe/Berlin', IT: 'Europe/Rome', MT: 'Europe/Malta', CH: 'Europe/Zurich', LI: 'Europe/Vaduz', FR: 'Europe/Paris', BE: 'Europe/Brussels', NL: 'Europe/Amsterdam', LU: 'Europe/Luxembourg', ES: 'Europe/Madrid', DK: 'Europe/Copenhagen', SE: 'Europe/Stockholm', NO: 'Europe/Oslo' };
 const TZ_REGION = { 'ES-CN': 'Atlantic/Canary', 'FR-971': 'America/Guadeloupe', 'FR-972': 'America/Martinique', 'FR-973': 'America/Cayenne', 'FR-974': 'Indian/Reunion', 'FR-976': 'Indian/Mayotte' };
-const tzCc = (code, cc) => TZ_REGION[code] || TZ[cc];
+const tzCc = (code, cc) => DATA.index?.files?.[code]?.tz || TZ_REGION[code] || TZ[cc];
 const tzPT = lon => lon < -20 ? 'Atlantic/Azores' : 'Europe/Lisbon';
 const rowTz = new WeakMap();
 /* puncte din alte surse (nu au regiune): cea mai apropiată dintre regiunile care le acoperă */

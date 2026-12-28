@@ -40,11 +40,11 @@ test('localități: aliasurile se păstrează', async () => {
     [['Αθήνα', '', 38, 23.7, ['Athens', 'Atena']]]);
 });
 
-test('zona: departamentele franceze de peste mări', () => {
+test('zona: toată lumea, fără (0,0) și coordonate imposibile', () => {
   require('../public/nostr.js');
   const { inArea } = globalThis.TronulNostr;
   for (const [la, lo] of [[16.24, -61.53], [14.6, -61.07], [18.07, -63.08], [4.93, -52.33], [-20.88, 55.45], [-12.78, 45.23]]) assert.ok(inArea(la, lo), `${la},${lo}`);
-  assert.ok(!inArea(40.7, -74));
+  assert.ok(inArea(40.7, -74) && inArea(-33.9, 151.2) && !inArea(0, 0) && !inArea(91, 0) && !inArea(0, 181));
 });
 
 test('CI: nu se publică fără regiunile din indexul publicat; restaurarea se reîncearcă', async t => {

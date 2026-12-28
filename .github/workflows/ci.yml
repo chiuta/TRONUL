@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 2 * * *'  # zilnic: toaletele din OpenStreetMap, pe județe
+    - cron: '41 6,12,20 * * *'  # de 3 ori pe zi: restul lumii, treptat
     - cron: '29 * * * *'  # orar: rapoartele de pe releele Nostr → reports.json
 
 permissions:
@@ -130,8 +131,8 @@ jobs:
       - name: Toalete din OpenStreetMap (pe județe și regiuni, treptat)
         env:
           # restul Europei se descarcă doar la rularea zilnică sau manuală; celelalte rulări țin doar România la zi
-          TRONUL_EUROPE: ${{ (github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
-          TRONUL_BUDGET_MIN: ${{ (github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '30' || '14' }}
+          TRONUL_EUROPE: ${{ (github.event.schedule == '17 2 * * *' || github.event.schedule == '41 6,12,20 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
+          TRONUL_BUDGET_MIN: ${{ (github.event.schedule == '41 6,12,20 * * *' && '40') || ((github.event.schedule == '17 2 * * *' || github.event_name == 'workflow_dispatch') && '30') || '14' }}
         run: |
           node tools/fetch-osm.mjs .tronul-state/osm || echo "::warning::Fără date noi din OpenStreetMap."
           mkdir -p _pages/app/osm && cp .tronul-state/osm/*.json _pages/app/osm/ 2>/dev/null || true

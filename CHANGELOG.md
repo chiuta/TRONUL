@@ -2,6 +2,11 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.8.0 — 2026-12-29
+- Extindere la toată lumea: toalete și orașe din OpenStreetMap, aduse treptat (câteva săptămâni până la acoperirea completă), rapoarte oriunde.
+- Rulări suplimentare de 40 de minute de trei ori pe zi; datele din afara SEE se reîmprospătează la 30 de zile.
+- „Deschis acum” în afara Europei folosește un fus orar aproximat din orașele de referință ale țării.
+
 ## 1.7.0 — 2026-12-29
 - „Manierele tronului” în Setări, după afișe văzute într-o toaletă.
 - Două rapoarte noi: „Apa curge întruna” și „Fără huse de colac”.

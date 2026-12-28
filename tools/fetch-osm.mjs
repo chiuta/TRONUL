@@ -18,10 +18,19 @@ export const PUBLISHED = 'https://tronul.fediverse.ro/app/osm/';
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
 export const COUNTRIES = JSON.parse(readFileSync(new URL('./regions.json', import.meta.url), 'utf8'));
 // un fișier pe regiune („DE-BY”) sau pe țară („MT”; „ISL”, „HRV”, „GRC” unde codul de 2 litere e al unui județ)
-export const REGIONS = COUNTRIES.flatMap(({ cc, code = cc, split }) => split
-  ? split.map(s => ({ code: `${cc}-${s}`, cc, area: `area["ISO3166-2"="${cc}-${s}"]` }))
-  : [{ code, cc, area: `area["ISO3166-1"="${cc}"]["admin_level"="2"]` }]);
-const EU_TTL = 6 * 86400_000, PLACES_EU = 'localitati-eu.json', TRIES = 'incercari.state';
+// w = restul lumii (reîmprospătat mai rar); teritoriile n-au admin_level=2, deci acolo căutăm doar după cod
+const countryArea = (cc, w) => `area["ISO3166-1"="${cc}"]${w ? '' : '["admin_level"="2"]'}`;
+export const REGIONS = COUNTRIES.flatMap(({ cc, code = cc, split, w }) => split
+  ? split.map(s => ({ code: `${cc}-${s}`, cc, w, area: `area["ISO3166-2"="${cc}-${s}"]` }))
+  : [{ code, cc, w, area: countryArea(cc, w) }]);
+const ZONES = JSON.parse(readFileSync(new URL('./zones.json', import.meta.url), 'utf8'));
+// fusul orar al unei regiuni: cel mai apropiat oraș de referință din tzdata din aceeași țară (aproximare)
+export function zoneOf(cc, [lat, lon]) {
+  const k = Math.cos(lat * Math.PI / 180);
+  const d = ([a, b]) => Math.hypot(a - lat, (((b - lon) % 360 + 540) % 360 - 180) * k);
+  return (ZONES[cc] || []).reduce((best, z) => !best || d(z) < d(best) ? z : best, null)?.[2];
+}
+const EU_TTL = 6 * 86400_000, WORLD_TTL = 30 * 86400_000, PLACES_EU = 'localitati-eu.json', TRIES = 'incercari.state';
 const UA = 'TRONUL/1.0 (+https://tronul.fediverse.ro)';
 
 export const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
@@ -205,7 +214,8 @@ export function writeIndex(dir) {
     const d = read(`${dir}/${c}.json`); if (!d?.p?.length) continue;
     const la = d.p.map(x => x[0]), lo = d.p.map(x => x[1]);
     const mean = a => +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(5);
-    files[c] = { b: [Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)], n: d.p.length, at: d.at, c: [mean(la), mean(lo)], cc };
+    const tz = REGIONS.find(r => r.code === c)?.w ? zoneOf(cc, [mean(la), mean(lo)]) : undefined;
+    files[c] = { tz, b: [Math.min(...la), Math.min(...lo), Math.max(...la), Math.max(...lo)], n: d.p.length, at: d.at, c: [mean(la), mean(lo)], cc };
     total += d.p.length; free += d.p.filter(x => x[4] === 0).length; paid += d.p.filter(x => x[4] === 1).length;
   }
   writeFileSync(`${dir}/index.json`, JSON.stringify({ source: '© OpenStreetMap contributors, ODbL', at: Date.now(), total, free, paid, files }));
@@ -271,11 +281,14 @@ async function regionAbroad(dir, { code, area }) {
 // nedescărcate întâi și apoi după vechime; un eșec din ultimele 20 h trimite elementul la coadă
 export function queue(dir, now = Date.now()) {
   const tries = read(`${dir}/${TRIES}`) || {}, places = read(`${dir}/${PLACES_EU}`) || {};
-  const jobs = COUNTRIES.map(({ cc }) => ({ key: `places-${cc}`, rank: 0, at: places.v?.[cc] === PLACES_FORMAT ? places.at[cc] : 0, run: () => placesAbroad(dir, cc) }))
-    .concat(REGIONS.map(r => { const d = read(`${dir}/${r.code}.json`); return { key: r.code, rank: 1, at: d?.v === FORMAT ? d.at : 0, run: () => regionAbroad(dir, r) }; }));
-  return jobs.filter(j => now - j.at >= EU_TTL)
+  const jobs = COUNTRIES.map(({ cc, w }) => ({ key: `places-${cc}`, rank: w ? 2 : 0, ttl: w ? WORLD_TTL : EU_TTL, at: places.v?.[cc] === PLACES_FORMAT ? places.at[cc] : 0, run: () => placesAbroad(dir, cc) }))
+    .concat(REGIONS.map(r => { const d = read(`${dir}/${r.code}.json`); return { key: r.code, rank: r.w ? 2 : 1, ttl: r.w ? WORLD_TTL : EU_TTL, at: d?.v === FORMAT ? d.at : 0, run: () => regionAbroad(dir, r) }; }));
+  // în lume alternăm: o regiune, o listă de orașe (în ordinea din regions.json)
+  const pos = new Map();
+  for (const kind of [false, true]) jobs.filter(j => j.rank === 2 && j.key.startsWith('places-') === kind).forEach((j, i) => pos.set(j, i * 2 + kind));
+  return jobs.filter(j => now - j.at >= j.ttl)
     .map(j => ({ ...j, last: Math.max(j.at, tries[j.key] || 0), failed: tries[j.key] > j.at && now - tries[j.key] < 20 * 3600_000 ? 1 : 0 }))
-    .sort((a, b) => a.failed - b.failed || a.rank - b.rank || a.last - b.last);
+    .sort((a, b) => a.failed - b.failed || a.rank - b.rank || a.last - b.last || (pos.get(a) ?? 0) - (pos.get(b) ?? 0));
 }
 
 export async function run(dir, { budgetMin = 12, europe = true, pause = sleep } = {}) {

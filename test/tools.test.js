@@ -94,11 +94,13 @@ test('fetch-osm: benzinării, mall-uri și fast-food intră ca „probabile”, 
 test('fetch-osm: regiunile acoperă cele 30 de țări, cu coduri unice, diferite de județe', async () => {
   const { COUNTIES, COUNTRIES, REGIONS } = await import('../tools/fetch-osm.mjs');
   const expected = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT SK SI ES SE IS LI NO CH';
-  assert.deepEqual(COUNTRIES.map(c => c.cc).sort(), expected.split(' ').sort());
+  assert.deepEqual(COUNTRIES.filter(c => !c.w).map(c => c.cc).sort(), expected.split(' ').sort());
   const codes = REGIONS.map(r => r.code);
   assert.equal(new Set(codes).size, codes.length);
   assert.deepEqual(codes.filter(c => COUNTIES.includes(c)), []);
   assert.ok(codes.includes('DE-BY')); assert.ok(codes.includes('MT')); assert.ok(codes.includes('ISL'));
+  for (const c of ['US-CA', 'JP-13', 'GB-ENG', 'NZ']) assert.ok(codes.includes(c), c);
+  assert.equal(new Set(COUNTRIES.map(c => c.cc)).size, COUNTRIES.length); // nicio țară de două ori
 });
 
 test('fetch-osm: în străinătate doar date confirmate, fără nume românești', async () => {
@@ -168,5 +170,7 @@ test('fetch-osm: coada ia întâi ce lipsește, apoi ce e mai vechi', async t =>
   assert.ok(keys[0].startsWith('places-')); // localitățile înaintea regiunilor
   assert.equal(keys.find(k => !k.startsWith('places-')), 'AT-1');
   assert.ok(!keys.includes('HU'));
-  assert.deepEqual(keys.slice(-2), ['BG', 'SK']);
+  assert.ok(keys.indexOf('BG') < keys.indexOf('US-CA')); // SEE înaintea lumii
+  assert.ok(keys.indexOf('BG') < keys.indexOf('SK')); // mai vechiul întâi
+  assert.ok(keys.indexOf('places-US') < keys.indexOf('US-NY'));
 });
