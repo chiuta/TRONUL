@@ -41,3 +41,9 @@ test('evenimente invalide sunt respinse', async () => {
   const bad = await N.makeEvent({ k: 'explode', i: 'n1' });
   assert.equal(await N.readEvent(bad), null);
 });
+
+test('rapoartele pentru toaletele din surse oficiale sunt acceptate', async () => {
+  await import('../public/nostr.js');
+  const N = globalThis.TronulNostr;
+  for (const i of ['sc_pmb_universitate', 'ss1_toalete-6']) assert.equal((await N.readEvent(await N.makeEvent({ k: 'ok', i })))?.toilet, i);
+});

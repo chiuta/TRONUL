@@ -162,6 +162,7 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
   <button class="chip" data-f="wc" aria-pressed="false">♿ <span data-i="f_wc"></span></button>
   <button class="chip" data-f="baby" aria-pressed="false">👶 <span data-i="f_baby"></span></button>
   <button class="chip" data-f="public" aria-pressed="false">🏛️ <span data-i="f_public"></span></button>
+  <button class="chip" data-f="sure" aria-pressed="false">✅ <span data-i="f_sure"></span></button>
   <button class="chip" data-f="allday" aria-pressed="false">🌙 <span data-i="f_allday"></span></button>
 </nav>
 
@@ -196,10 +197,10 @@ body.picking #filters,body.picking #bottom,body.picking #side{display:none}
 <script src="nostr.js"></script>
 <script>
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 /* ===================== i18n ===================== */
 const I18N = {
-ro:{official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
+ro:{f_sure:'Doar confirmate',presumed:'Probabil are toaletă (neconfirmată)',bath:'Baie publică',official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproximativă — confirmă prin raport',search:'Caută o localitate…',f_free:'Gratuit',f_paid:'Cu plată',f_open:'Deschis acum',f_wc:'Accesibil',f_baby:'Masă de înfășat',f_public:'Doar publice',f_allday:'Non-stop',
  urgent:'Urgență!',urgent_sub:'du-mă la cel mai apropiat tron',w_tag:'Fiecare are dreptul la un tron.',
  w_1:'TRONUL îți arată toaletele publice din jur — gratuite și cu plată, accesibile, deschise acum — începând cu Bucureștiul și continuând în toată România.',
  w_2:'Datele vin din OpenStreetMap și de la oamenii care au fost acolo înaintea ta: „curată”, „fără hârtie”, „închisă”. Tu le poți ajuta pe următoarele.',
@@ -220,7 +221,7 @@ ro:{official:'Sursă oficială',source:'sursa',approx:'poziția poate fi aproxim
  urgent_go:'Du-mă acolo!',confirm:'Confirm că există',pending:'În așteptarea confirmării',demo:'DEMO',
  jokes:['Nevoia te învață. Noi te ducem.','Regele e gol? Nu — regele e la tron.','Un tron la timp face cât o coroană.','Toți suntem egali în fața tronului.','Cine caută, găsește. Cine se grăbește, apasă URGENȚĂ.','Tronul nu se cere, se găsește.'],
  walk_near:'E la doi pași — ține-te!',walk_mid:'Mers vioi și ai ajuns.',walk_far:'O plimbare cu scop.',walk_very:'E departe… poate un taxi?'},
-en:{official:'Official source',source:'source',approx:'position may be approximate — confirm with a report',search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
+en:{f_sure:'Confirmed only',presumed:'Probably has a toilet (unconfirmed)',bath:'Public bath',official:'Official source',source:'source',approx:'position may be approximate — confirm with a report',search:'Search a town…',f_free:'Free',f_paid:'Paid',f_open:'Open now',f_wc:'Accessible',f_baby:'Changing table',f_public:'Public only',f_allday:'24/7',
  urgent:'Emergency!',urgent_sub:'take me to the nearest throne',w_tag:'Everyone deserves a throne.',
  w_1:'TRONUL shows the public toilets around you — free and paid, accessible, open now — starting with Bucharest and growing across Romania.',
  w_2:'Data comes from OpenStreetMap and from the people who were there before you: "clean", "no paper", "closed". You can help the next ones.',
@@ -241,7 +242,7 @@ en:{official:'Official source',source:'source',approx:'position may be approxima
  urgent_go:'Take me there!',confirm:'I confirm it exists',pending:'Awaiting confirmation',demo:'DEMO',
  jokes:['Need is the best teacher. We are the best guide.','Is the king naked? No — the king is on the throne.','A throne in time saves the crown.','We are all equal before the throne.','Seek and you shall find. Hurry and press EMERGENCY.'],
  walk_near:'Two steps away — hold on!',walk_mid:'A brisk walk and you are there.',walk_far:'A walk with a purpose.',walk_very:'Far away… maybe a taxi?'},
-hu:{official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetőleges lehet — erősítsd meg jelentéssel',search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
+hu:{f_sure:'Csak megerősített',presumed:'Valószínűleg van WC (nem megerősített)',bath:'Közfürdő',official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetőleges lehet — erősítsd meg jelentéssel',search:'Település keresése…',f_free:'Ingyenes',f_paid:'Fizetős',f_open:'Most nyitva',f_wc:'Akadálymentes',f_baby:'Pelenkázó',f_public:'Csak nyilvános',f_allday:'0–24',
  urgent:'Vészhelyzet!',urgent_sub:'vigyél a legközelebbi trónhoz',w_tag:'Mindenkinek jár egy trón.',
  w_1:'A TRONUL megmutatja a környékbeli nyilvános mosdókat — ingyenes és fizetős, akadálymentes, most nyitva — Bukaresttől kezdve egész Romániában.',
  w_2:'Az adatok az OpenStreetMapből és azoktól származnak, akik előtted jártak ott: „tiszta”, „nincs papír”, „zárva”. Te is segíthetsz a következőknek.',
@@ -262,7 +263,7 @@ hu:{official:'Hivatalos forrás',source:'forrás',approx:'a helyzet hozzávetől
  urgent_go:'Vigyél oda!',confirm:'Megerősítem, hogy létezik',pending:'Megerősítésre vár',demo:'DEMÓ',
  jokes:['A szükség a legjobb tanító. Mi a legjobb vezető.','Meztelen a király? Nem — a király a trónon ül.','Mindenki egyenlő a trón előtt.'],
  walk_near:'Két lépésre — tarts ki!',walk_mid:'Egy fürge séta és ott vagy.',walk_far:'Céltudatos séta.',walk_very:'Messze van… talán egy taxi?'},
-de:{official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr sein — per Meldung bestätigen',search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
+de:{f_sure:'Nur bestätigte',presumed:'Vermutlich mit WC (unbestätigt)',bath:'Öffentliches Bad',official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr sein — per Meldung bestätigen',search:'Ort suchen…',f_free:'Kostenlos',f_paid:'Gebühr',f_open:'Jetzt offen',f_wc:'Barrierefrei',f_baby:'Wickeltisch',f_public:'Nur öffentliche',f_allday:'24/7',
  urgent:'Notfall!',urgent_sub:'bring mich zum nächsten Thron',w_tag:'Jeder hat ein Recht auf einen Thron.',
  w_1:'TRONUL zeigt die öffentlichen Toiletten in deiner Nähe — kostenlos und gebührenpflichtig, barrierefrei, jetzt geöffnet — zuerst in Bukarest, dann in ganz Rumänien.',
  w_2:'Die Daten kommen aus OpenStreetMap und von Menschen, die vor dir dort waren: „sauber“, „kein Papier“, „geschlossen“. Du kannst den Nächsten helfen.',
@@ -283,7 +284,7 @@ de:{official:'Offizielle Quelle',source:'Quelle',approx:'Position kann ungefähr
  urgent_go:'Bring mich hin!',confirm:'Ich bestätige, dass sie existiert',pending:'Wartet auf Bestätigung',demo:'DEMO',
  jokes:['Not lehrt. Wir führen.','Ist der König nackt? Nein — der König sitzt auf dem Thron.','Vor dem Thron sind alle gleich.'],
  walk_near:'Zwei Schritte — halte durch!',walk_mid:'Ein zügiger Spaziergang und du bist da.',walk_far:'Ein Spaziergang mit Ziel.',walk_very:'Weit weg… vielleicht ein Taxi?'},
-fr:{official:'Source officielle',source:'source',approx:'position possiblement approximative — confirme par un signalement',search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
+fr:{f_sure:'Confirmées seulement',presumed:'Toilettes probables (non confirmées)',bath:'Bains publics',official:'Source officielle',source:'source',approx:'position possiblement approximative — confirme par un signalement',search:'Chercher une localité…',f_free:'Gratuit',f_paid:'Payant',f_open:'Ouvert',f_wc:'Accessible',f_baby:'Table à langer',f_public:'Publics seulement',f_allday:'24h/24',
  urgent:'Urgence !',urgent_sub:'emmène-moi au trône le plus proche',w_tag:'Chacun a droit à un trône.',
  w_1:'TRONUL montre les toilettes publiques autour de toi — gratuites et payantes, accessibles, ouvertes maintenant — d’abord à Bucarest, puis dans toute la Roumanie.',
  w_2:'Les données viennent d’OpenStreetMap et des gens passés avant toi : « propre », « pas de papier », « fermé ». Tu peux aider les suivants.',
@@ -331,7 +332,7 @@ function applyPrefs() {
 applyPrefs();
 
 /* ===================== harta ===================== */
-const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128 };
+const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
 const url = new URL(location.href);
 const view0 = store.get('view', null);
 const map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true })
@@ -436,6 +437,7 @@ function passes(x) {
   if (rep?.gone) return false;
   if (filters.has('free') && !filters.has('paid') && fee !== 0) return false;
   if (filters.has('paid') && !filters.has('free') && fee !== 1) return false;
+  if (filters.has('sure') && (x[6] & F.PRESUMED)) return false;
   if (filters.has('wc') && x[5] !== 1) return false;
   if (filters.has('baby') && !(x[6] & F.CHANGING)) return false;
   if (filters.has('public') && (x[6] & (F.INSIDE | F.CUSTOMERS))) return false;
@@ -472,6 +474,8 @@ function render() {
     const m = L.circleMarker([x[0], x[1]], { renderer, radius: r, color: '#1b1033', weight: 1.5, fillColor: colorOf(x), fillOpacity: .95 })
       .on('click', () => showSheet(x));
     if (x[6] & F.INSIDE) m.setStyle({ dashArray: '2 2', color: '#fff' });
+    if (x[6] & F.PRESUMED) m.setStyle({ radius: r * .75, fillOpacity: .45 });
+    if (x[6] & F.BATH) m.setStyle({ color: '#4cc9f0', weight: 2.5 });
     if (x[2][0] === 's' && typeof x[10] === 'string') m.setStyle({ color: '#f5c542', weight: 2.5 });
     if (current && current[2] === x[2]) m.setStyle({ radius: r + 4, color: '#f5c542', weight: 3 });
     layer.addLayer(m); markers.set(x[2], m);
@@ -526,6 +530,8 @@ function showSheet(x, fromUrgent = false) {
   if (x[6] & F.CHANGING) badges.push(`<span class="badge">👶 ${t('baby')}</span>`);
   if (x[6] & F.ALLDAY) badges.push(`<span class="badge ok">🌙 ${t('allday')}</span>`);
   if (x[6] & F.INSIDE) badges.push(`<span class="badge">🏬 ${t('inside')}</span>`);
+  if (x[6] & F.PRESUMED) badges.push(`<span class="badge warn">❓ ${t('presumed')}</span>`);
+  if (x[6] & F.BATH) badges.push(`<span class="badge">🛁 ${t('bath')}</span>`);
   if (x[6] & F.CUSTOMERS) badges.push(`<span class="badge warn">🧾 ${t('customers')}</span>`);
   if (x[6] & F.UNISEX) badges.push(`<span class="badge">⚧ ${t('unisex')}</span>`);
   else { if (x[6] & F.MALE) badges.push(`<span class="badge">🚹 ${t('male')}</span>`); if (x[6] & F.FEMALE) badges.push(`<span class="badge">🚺 ${t('female')}</span>`); }
@@ -687,7 +693,7 @@ function urgent() {
   const btn = document.getElementById('urgent'); btn.classList.remove('pulse');
   locate(pos => {
     let best = null, bd = Infinity;
-    for (const x of candidates()) { const d = dist(pos[0], pos[1], x[0], x[1]); if (d < bd) { bd = d; best = x; } }
+    for (const x of candidates()) { if (x[6] & F.BATH) continue; const d = dist(pos[0], pos[1], x[0], x[1]) * (x[6] & F.PRESUMED ? 1.6 : 1); if (d < bd) { bd = d; best = x; } }
     if (!best) {
       // poate nu e încărcat județul: încărcăm indexul pentru poziția curentă și mai încercăm o dată
       for (const [c, f] of Object.entries(DATA.index?.files || {})) if (pos[0] >= f.b[0] - .3 && pos[0] <= f.b[2] + .3 && pos[1] >= f.b[1] - .3 && pos[1] <= f.b[3] + .3) loadCounty(c);

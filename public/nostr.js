@@ -92,7 +92,7 @@ async function readEvent(ev, now = Math.floor(Date.now() / 1000)) {
       const name = String(d.n || '').replace(/[<>&"'`]/g, '').trim().slice(0, 40);
       out = { id: ev.id, t: ev.created_at * 1000, type: 'new', toilet: newId(la, lo), lat: +la.toFixed(5), lon: +lo.toFixed(5), fee: d.f ? 1 : 0, name };
     } else {
-      if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$/.test(d.i)) return null;
+      if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(d.i)) return null;
       out = { id: ev.id, t: ev.created_at * 1000, type: d.k, toilet: d.i };
     }
     if (!await schnorrVerify(ev.sig, unhex(ev.id), ev.pubkey)) return null;

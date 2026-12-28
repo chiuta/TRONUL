@@ -60,3 +60,20 @@ test('fetch-surse: program în text → opening_hours, rânduri Sector 1 și cur
   const c = S.curatedRows([{ id: 'a', name: 'WC', lat: 45.6, lon: 25.5, fee: 1, charge: '1 RON', pmr: true, inside: true, source: 'https://x' }]);
   assert.equal(c[0][2], 'sc_a'); assert.equal(c[0][4], 1); assert.equal(c[0][8], '1 RON'); assert.ok(c[0][6] & 16); assert.equal(c[0][10], 'https://x');
 });
+
+test('fetch-osm: benzinării, mall-uri și fast-food intră ca „probabile”, fără dubluri lângă o toaletă notată', async () => {
+  const { toList, venueKind, F } = await import('../tools/fetch-osm.mjs');
+  const rows = toList([
+    { type: 'node', id: 1, lat: 44.4, lon: 26.1, tags: { amenity: 'toilets' } },
+    { type: 'node', id: 2, lat: 44.40005, lon: 26.1, tags: { amenity: 'fuel', brand: 'OMV' } },
+    { type: 'node', id: 3, lat: 44.41, lon: 26.1, tags: { amenity: 'fuel', brand: 'Petrom' } },
+    { type: 'node', id: 4, lat: 44.42, lon: 26.1, tags: { amenity: 'fast_food', brand: "McDonald's", name: "McDonald's" } },
+    { type: 'node', id: 5, lat: 44.43, lon: 26.1, tags: { shop: 'mall', name: 'AFI', toilets: 'no' } },
+    { type: 'node', id: 6, lat: 44.44, lon: 26.1, tags: { amenity: 'public_bath' } },
+  ]);
+  assert.deepEqual(rows.map(r => r[2]), ['n1', 'n3', 'n4', 'n6']);
+  assert.equal(rows[1][3], 'Benzinărie · Petrom'); assert.equal(rows[1][4], -1);
+  assert.ok(rows[1][6] & F.PRESUMED); assert.ok(rows[1][6] & F.CUSTOMERS);
+  assert.ok(rows[3][6] & F.BATH); assert.ok(!(rows[3][6] & F.PRESUMED));
+  assert.equal(venueKind({ amenity: 'restaurant' }), '');
+});

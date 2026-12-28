@@ -7,6 +7,7 @@
 //   scaun rulant:  1 = accesibil, 0 = inaccesibil, -1 = necunoscut
 //   steaguri (bitmask): 1 masă de înfășat · 2 unisex · 4 bărbați · 8 femei · 16 în incinta altui loc (toilets=yes)
 //                       32 doar pentru clienți · 64 în interior · 128 non-stop (24/7)
+//                       256 probabil (loc care de regulă are toaletă; neconfirmată în OSM) · 512 baie publică
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 // București, Ilfov și împrejurimile primele, apoi restul țării
@@ -14,7 +15,24 @@ export const COUNTIES = 'B IF PH CL AG GR DB IL TR BZ AB AR BC BH BN BR BT BV CJ
 export const PUBLISHED = 'https://tronul.fediverse.ro/app/osm/';
 const UA = 'TRONUL/1.0 (+https://tronul.fediverse.ro)';
 
-export const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128 };
+export const F = { CHANGING: 1, UNISEX: 2, MALE: 4, FEMALE: 8, INSIDE: 16, CUSTOMERS: 32, INDOOR: 64, ALLDAY: 128, PRESUMED: 256, BATH: 512 };
+export const FORMAT = 2; // schimbat → toate județele se descarcă din nou
+
+// locuri care de regulă au toaletă pentru clienți / călători, chiar dacă OSM nu o notează
+const CHAINS = /mc ?donald|kfc|burger ?king|subway|mesopotamia/i;
+const HYPER = /kaufland|carrefour|auchan|dedeman|leroy|hornbach|selgros|metro|ikea|jumbo|brico/i;
+export function venueKind(t) {
+  if (t.toilets === 'no') return '';
+  if (t.amenity === 'fuel') return 'Benzinărie';
+  if (t.shop === 'mall' || t.shop === 'department_store') return 'Mall';
+  const who = `${t.brand || ''} ${t.name || ''}`;
+  if (t.amenity === 'fast_food' && CHAINS.test(who)) return 'Fast-food';
+  if ((t.shop === 'supermarket' || t.shop === 'doityourself' || t.shop === 'furniture' || t.shop === 'wholesale') && HYPER.test(who)) return 'Hipermarket';
+  if (t.railway === 'station' && t.station !== 'subway') return 'Gară';
+  if (t.amenity === 'bus_station') return 'Autogară';
+  if (t.aeroway === 'terminal') return 'Aeroport';
+  return '';
+}
 
 function query(c) {
   const area = `area["ISO3166-2"="RO-${c}"]->.a;`;
@@ -25,7 +43,14 @@ function query(c) {
     + 'nwr["toilets"="yes"]["railway"="station"](area.a);'
     + 'nwr["toilets"="yes"]["public_transport"="station"](area.a);'
     + 'nwr["toilets"="yes"]["tourism"~"^(museum|information|attraction)$"](area.a);'
-    + 'nwr["toilets"="yes"]["leisure"~"^(park|sports_centre|swimming_pool|beach_resort)$"](area.a);)->.p;.p out center tags;'
+    + 'nwr["toilets"="yes"]["leisure"~"^(park|sports_centre|swimming_pool|beach_resort)$"](area.a);'
+    + 'nwr["amenity"="public_bath"]["access"!~"^(private|no)$"](area.a);)->.p;.p out center tags;'
+    + '(nwr["amenity"~"^(fuel|bus_station)$"](area.a);'
+    + 'nwr["amenity"="fast_food"]["brand"~"Mc ?Donald|KFC|Burger ?King|Subway|Mesopotamia",i](area.a);'
+    + 'nwr["shop"~"^(mall|department_store)$"](area.a);'
+    + 'nwr["shop"~"^(supermarket|doityourself|furniture|wholesale)$"]["name"~"Kaufland|Carrefour|Auchan|Dedeman|Leroy|Hornbach|Selgros|Metro|IKEA|Jumbo|Brico",i](area.a);'
+    + 'nwr["railway"="station"](area.a);'
+    + 'nwr["aeroway"="terminal"](area.a);)->.v;.v out center tags;'
     + 'way(around.p:150)["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway)$"]["name"];out tags geom;';
 }
 
@@ -57,15 +82,21 @@ export function toList(elements) {
     return best;
   };
   const out = [], ids = new Set();
+  const known = []; // toalete și băi notate explicit; un loc „probabil” lipit de una dintre ele nu se mai adaugă
+  for (const e of elements) if (['toilets', 'public_bath'].includes(e.tags?.amenity)) known.push([e.lat ?? e.center?.lat, e.lon ?? e.center?.lon]);
+  const nearKnown = (la, lo) => known.some(([a, b]) => Math.hypot((b - lo) * K, a - la) * 111_200 < 30);
   for (const e of elements) {
     const t = e.tags; if (!t) continue;
-    const isToilet = t.amenity === 'toilets', inside = !isToilet && t.toilets === 'yes';
-    if (!isToilet && !inside) continue;
+    const isBath = t.amenity === 'public_bath';
+    const isToilet = t.amenity === 'toilets' || isBath, inside = !isToilet && t.toilets === 'yes';
+    const kind = venueKind(t), presumed = !isToilet && !inside && !!kind;
+    if (!isToilet && !inside && !presumed) continue;
     const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
     if (!lat) continue;
+    if (presumed && (t.access === 'private' || t.access === 'no' || nearKnown(lat, lon))) continue;
     const id = e.type[0] + e.id; if (ids.has(id)) continue; ids.add(id);
-    const feeTag = inside ? (t['toilets:fee'] ?? t.fee) : t.fee;
-    const access = inside ? t['toilets:access'] : t.access;
+    const feeTag = presumed ? undefined : inside ? (t['toilets:fee'] ?? t.fee) : t.fee;
+    const access = presumed ? 'customers' : inside ? t['toilets:access'] : t.access;
     let flags = 0;
     if (yes(t.changing_table) || yes(t['toilets:changing_table'])) flags |= F.CHANGING;
     if (yes(t.unisex)) flags |= F.UNISEX;
@@ -74,14 +105,19 @@ export function toList(elements) {
     if (inside) flags |= F.INSIDE;
     if (access === 'customers' || (inside && !access && !isToilet && !['fuel', 'bus_station', 'townhall', 'library', 'park', 'marketplace'].includes(t.amenity || t.leisure))) flags |= F.CUSTOMERS;
     if (yes(t.indoor) || t.level) flags |= F.INDOOR;
+    if (presumed) flags |= F.PRESUMED | F.INSIDE;
+    if (isBath) flags |= F.BATH;
     const hours = clean(t.opening_hours, 80);
     if (hours === '24/7') flags |= F.ALLDAY;
     let name = clean(t.name || t['name:ro']);
+    if (presumed || inside) name = name || clean(t.brand) || kind || '';
+    if (presumed && kind && !name.toLowerCase().includes(kind.toLowerCase())) name = clean(`${kind} · ${name}`);
+    if (isBath) name = name || 'Baie publică';
     if (!name) {
       const street = nearest(lat, lon);
       name = street ? `Toaletă · ${street}` : (t.operator ? `Toaletă · ${clean(t.operator, 40)}` : '');
     }
-    out.push([+lat.toFixed(6), +lon.toFixed(6), id, name, tri(feeTag), tri(t.wheelchair ?? t['toilets:wheelchair']), flags, hours, clean(t.charge, 30), clean(t.operator, 40)]);
+    out.push([+lat.toFixed(6), +lon.toFixed(6), id, name, tri(feeTag), tri(presumed ? t['toilets:wheelchair'] : t.wheelchair ?? t['toilets:wheelchair']), flags, hours, clean(t.charge, 30), clean(t.operator, 40)]);
   }
   return out;
 }
@@ -149,11 +185,11 @@ if (process.argv[1]?.endsWith('fetch-osm.mjs')) {
     const file = `${dir}/${c}.json`;
     let old = read(file);
     if (!old) try { const r = await fetch(PUBLISHED + c + '.json'); if (r.ok) { old = await r.json(); writeFileSync(file, JSON.stringify(old)); } } catch {}
-    if (old && Date.now() - old.at < 20 * 3600_000) continue;
+    if (old?.v === FORMAT && Date.now() - old.at < 20 * 3600_000) continue;
     if (Date.now() > end || failures >= 5) continue;
     try {
       const p = await download(c);
-      writeFileSync(file, JSON.stringify({ at: Date.now(), p }));
+      writeFileSync(file, JSON.stringify({ v: FORMAT, at: Date.now(), p }));
       console.log(`${c}: ${p.length} toalete`); failures = 0;
       await sleep(5000);
     } catch (e) { console.error(`${c}: ${e.message}`); failures++; await sleep(30_000); }

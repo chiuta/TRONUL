@@ -2,6 +2,12 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## 1.2.0 — 2026-12-28
+- Benzinării, mall-uri, fast-food-uri de lanț, hipermarketuri, gări, autogări și aeroporturi din OpenStreetMap, marcate „probabil (neconfirmat)”; filtrul „Doar confirmate”.
+- Băi publice (amenity=public_bath).
+- 15 locații oficiale noi: Pitești și Piatra Neamț.
+- Corectat: rapoartele pentru locurile cu „Sursă oficială” erau respinse.
+
 ## [1.1.0] — 2026-12-28
 
 ### Adăugat
