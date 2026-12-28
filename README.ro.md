@@ -26,6 +26,7 @@ Este alcătuită din părți care merg și separat:
 - **`tools/fetch-osm.mjs`** — descarcă zilnic din **OpenStreetMap** toaletele publice (`amenity=toilets`)
   și locurile care au toaletă (`toilets=yes`: malluri, benzinării, gări, biblioteci, cafenele…), câte un
   fișier pe județ, cu numele străzii pentru cele fără nume.
+- **`tools/fetch-surse.mjs`** — **surse publice oficiale** dincolo de OSM: API-ul Primăriei Sectorului 1 („Aproape”, zilnic) + o listă curată din primării și presă (București/PMB, Metrorex, Cluj-Napoca, Timișoara, Brașov, Iași), cu sursa fiecărui rând — vezi `docs/SURSE.md`. Pe hartă: inel auriu, eticheta „Sursă oficială”.
 - **`tools/aggregate.mjs`** — „memoria colectivă”: adună orar rapoartele de pe relee în `reports.json`
   (ultima stare, scor de curățenie în coroane 👑, toalete adăugate de oameni și confirmate).
 - **`server/server.js`** — server **opțional** Node.js ≥ 24, **zero dependențe**: rapoarte, flux live

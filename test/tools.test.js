@@ -48,3 +48,15 @@ test('aggregate: merge + publicView + scor de curățenie', async () => {
   assert.ok(seeded.toilets.n1.log.length >= 3);
   assert.ok(seeded.added['x444361_261027']);
 });
+
+test('fetch-surse: program în text → opening_hours, rânduri Sector 1 și curate', async () => {
+  const S = await import('../tools/fetch-surse.mjs');
+  assert.equal(S.hoursFromText('Non-stop, 24/7'), '24/7');
+  assert.equal(S.hoursFromText('Program: 06:00–22:00'), 'Mo-Su 06:00-22:00');
+  assert.equal(S.hoursFromText('Program: 08:00–20:00 (L–S), închis duminica'), 'Mo-Sa 08:00-20:00');
+  assert.equal(S.hoursFromText('Program: 06:00–22:00 (L–V), 07:00–22:00 (S–D)'), 'Mo-Fr 06:00-22:00; Sa-Su 07:00-22:00');
+  const rows = S.sector1Rows([{ id: 'toalete-6', name: 'Parc <X>', lat: 44.45, lng: 26.08, status: 'open', d: { tip: 'personal', pmr: true, masaInfasat: true, program: 'Non-stop, 24/7' } }, { id: 'c', name: 'Închisă', lat: 44.4, lng: 26.1, status: 'closed', d: {} }]);
+  assert.equal(rows.length, 1); assert.equal(rows[0][2], 'ss1_toalete-6'); assert.equal(rows[0][3], 'Parc X'); assert.equal(rows[0][5], 1); assert.equal(rows[0][6], 1 | 128); assert.equal(rows[0][7], '24/7');
+  const c = S.curatedRows([{ id: 'a', name: 'WC', lat: 45.6, lon: 25.5, fee: 1, charge: '1 RON', pmr: true, inside: true, source: 'https://x' }]);
+  assert.equal(c[0][2], 'sc_a'); assert.equal(c[0][4], 1); assert.equal(c[0][8], '1 RON'); assert.ok(c[0][6] & 16); assert.equal(c[0][10], 'https://x');
+});

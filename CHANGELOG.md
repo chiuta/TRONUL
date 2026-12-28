@@ -2,6 +2,11 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/); versiunile respectă [Semantic Versioning](https://semver.org/lang/ro/).
 
+## [1.1.0] — 2026-12-28
+
+### Adăugat
+- Strat de **surse publice oficiale** (`surse.json`, `tools/fetch-surse.mjs`): API-ul Primăriei Sectorului 1 (23 de toalete, zilnic) și lista curată `surse/curate.json` (48 de locații: PMB, Sector 2/6, Metrorex, Cluj-Napoca, Timișoara, Brașov, Iași), cu sursa fiecărui rând; marcaj auriu și link către sursă în fișă; registrul surselor în `docs/SURSE.md`.
+
 ## [1.0.0] — 2026-12-28
 
 ### Adăugat

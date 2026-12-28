@@ -1,0 +1,23 @@
+Baneasa - Parc Casa Albă|Canton Băneasa|44.51846|26.09097|automat|0|0|Non-stop, 24/7|open
+Bdul Dinicu Golescu - LJ Witting (Gara de Nord)|Bdul Dinicu Golescu, lângă Gara de Nord, Sector 1|44.44518|26.07438|automat|1|1||open
+Bdul Ion Mihalache— Piata Victoriei - Muzeul Antipa|Piata Victoriei - Bdul Ion Mihalache - Sector 1|44.45244|26.0845|personal|1|1|Program: 08:00–20:00 (L–S), închis duminica|open
+loc de joaca Alexandru Ioan Cuza|Bulevardul Alexandru Ioan Cuza|44.45069|26.07667|automat|0|0|Non-stop, 24/7|open
+Loc de joaca Izbiceni|Bulevardul Gloriei nr 91|44.48696|26.04678|automat|0|0|Non-stop, 24/7|open
+Loc de joacă Pajura (Piața Pajura)|Strada Pajurei|44.48268|26.04724|automat|0|0|Non-stop, 24/7|open
+Metrou 1 Mai|Calea Grivitei intersectie Bdul Ion Mihalache|44.47153|26.04939|automat|0|0|Non-stop, 24/7|open
+Metrou Aviatorilor - Iesire Bdul Aviatorilor|Piata Victoriei - Bdul Aviatorilor|44.4537|26.08631|automat|0|0|Non-stop, 24/7|open
+Parc Automatica|Calea Floreasca / Strada George Calinescu, Sector 1|44.46298|26.10112|personal|1|1|Program: 06:00–22:00 (L–V), 07:00–22:00 (S–D)|open
+Parc Bazilescu - ieșire Metrou|Bulevardul Bucureștii Noi|44.48751|26.03734|automat|0|0|Non-stop, 24/7|open
+Parc Bazilescu - Teatru|Strada Olteniei|44.48868|26.03324|automat|0|0|Non-stop, 24/7|open
+Parc Kiseleff - intrare Restaurant Doina|Șoseaua Kiseleff|44.45845|26.08265|automat|0|0|Non-stop, 24/7|open
+Parc Kiseleff - scenă|Strada barbu de la Vrancea|44.45838|26.08107|automat|0|0|Non-stop, 24/7|open
+Parc Nicolae Iorga|Calea Victoriei|44.44656|26.09065|automat|0|0|Non-stop, 24/7|open
+Parc Pump track Dridu|Strada jiului|44.48478|26.05621|automat|0|0|Non-stop, 24/7|open
+Parc Regina Maria|Strada Turda|44.45787|26.06577|automat|0|0|Non-stop, 24/7|open
+Parc Venus|Splaiul Independentei|44.43488|26.07849|automat|0|0|Non-stop, 24/7|open
+Parcul Herăstrău — Intrarea Arcul de Triumf|Bd. Regele Mihai I - stația STB Arcul de Triumf, Sector 1|44.4677|26.07844|personal|1|0|Program: 06:00–22:00|open
+Parcul Regele Mihai I (Kiseleff)|Șos. Kiseleff 33, intrare Ion Mincu, Sector 1|44.45863|26.08105|personal|1|1|Program: 06:00–22:00|open
+Piata Charles de Gaulle|Bd. Aviatorilor (Piata Charles de Gaulle) Sector 1|44.46543|26.08706|automat|1|0|Non-stop, 24/7|open
+Piata Matache|strada piata haralambie Botescu|44.44493|26.08089|automat|0|0|Non-stop, 24/7|open
+Piata Presei Libere - Capat tramvai 41|Bdul Regele Mihai I|44.47576|26.07286|automat|0|0|Non-stop, 24/7|open
+Sala Palatului - Strada Ion Campineanu|Strada Ion Campineanu|44.4392|26.09392|automat|0|0|Non-stop, 24/7|open

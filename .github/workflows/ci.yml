@@ -35,6 +35,7 @@ jobs:
           node --check public/nostr.js
           node --check tools/fetch-osm.mjs
           node --check tools/aggregate.mjs
+          node --check tools/fetch-surse.mjs
       - name: Teste unitare
         run: npm test
 
@@ -132,6 +133,9 @@ jobs:
           node tools/fetch-osm.mjs .tronul-state/osm || echo "::warning::Fără date noi din OpenStreetMap."
           mkdir -p _pages/app/osm && cp .tronul-state/osm/*.json _pages/app/osm/ 2>/dev/null || true
           node -e 'try{const i=require("./_pages/app/osm/index.json");console.log("județe:",Object.keys(i.files).length,"toalete:",i.total)}catch{console.log("fără index")}'
+
+      - name: Surse publice oficiale (API Sector 1 + listă curată) → surse.json
+        run: node tools/fetch-surse.mjs _pages/app || echo "::warning::surse.json nu a putut fi regenerat; rămâne copia din repo."
 
       - name: Rapoarte de pe releele Nostr → reports.json
         run: node tools/aggregate.mjs .tronul-state/state.json _pages/app/reports.json || echo "::warning::Agregarea rapoartelor a eșuat."

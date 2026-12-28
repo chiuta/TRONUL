@@ -26,6 +26,7 @@ It is made of parts that also work on their own:
 - **`tools/fetch-osm.mjs`** — daily download from **OpenStreetMap** of public toilets (`amenity=toilets`)
   and venues with a toilet (`toilets=yes`: malls, fuel stations, train stations, libraries, cafés…),
   one file per county, with the nearest street name for unnamed ones.
+- **`tools/fetch-surse.mjs`** — **official public sources** beyond OSM: the Sector 1 city hall API ("Aproape", daily) + a curated list from city halls and press (Bucharest/PMB, Metrorex, Cluj-Napoca, Timișoara, Brașov, Iași), each row with its source — see `docs/SURSE.md`. On the map: golden ring, "Official source" badge.
 - **`tools/aggregate.mjs`** — the "collective memory": hourly aggregation of relay reports into
   `reports.json` (latest status, cleanliness score in crowns 👑, user-added toilets once confirmed).
 - **`server/server.js`** — an **optional** Node.js ≥ 24 server with **zero dependencies**: reports,

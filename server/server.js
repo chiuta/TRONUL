@@ -80,7 +80,7 @@ function report(body, dev) {
     dirty = true; return { ok: true, id, votes: a.votes.length, visible: addedList().some(x => x[2] === id) };
   }
   const id = String(body.id || '');
-  if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^demo\d+$/.test(id)) throw new Error('id invalid');
+  if (!/^(n|w|r)\d{1,12}$|^x\d{5,7}_\d{5,7}$|^demo\d+$|^s[a-z0-9]*_[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('id invalid');
   if (type === 'confirm') {
     const a = state.added[id]; if (!a) throw new Error('nimic de confirmat');
     if (!a.devs.includes(dev)) { a.devs.push(dev); a.votes.push(now); dirty = true; }
@@ -112,6 +112,7 @@ function inBbox(bbox) {
   const [s, w, n, e] = bbox; let out = [...demo];
   let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'osm', 'index.json'), 'utf8')).files || {}; } catch {}
   for (const [c, f] of Object.entries(index)) if (!(f.b[2] < s || f.b[0] > n || f.b[3] < w || f.b[1] > e)) out.push(...osm(c));
+  try { out.push(...(JSON.parse(fs.readFileSync(path.join(PUBLIC, 'surse.json'), 'utf8')).p || [])); } catch {}
   out.push(...addedList());
   return out.filter(t => t[0] >= s && t[0] <= n && t[1] >= w && t[1] <= e).slice(0, 3000);
 }
